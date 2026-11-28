@@ -1,3 +1,4 @@
+import math
 import os
 from datetime import datetime, timezone, timedelta
 import pandas as pd
@@ -65,16 +66,75 @@ def fetch_openmeteo_data():
     return df_om, runs
 
 
-st.title("Vada — Acquisizione Stazione Live (LaMMA)")
-st.caption("Vento, Pressione, Temperatura, Umidità e Radiazione Solare • Passo 15 minuti (ora solare) + Modelli Open-Meteo")
+@st.cache_data(ttl=600)
+def fetch_icon2i_ruc(api_key: str):
+    now = datetime.now(timezone.utc)
+    r = requests.post(
+        "https://gribstream.com/api/v2/icon2iruc/timeseries",
+        headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
+        json={
+            "fromTime": (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "untilTime": (now + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "coordinates": [{"lat": VADA_LAT, "lon": VADA_LON}],
+            "variables": [
+                {"name": "T_2M", "level": "2 m above ground", "alias": "t2m"},
+                {"name": "RELHUM_2M", "level": "2 m above ground", "alias": "rh2m"},
+                {"name": "PMSL", "level": "mean sea level", "alias": "pmsl"},
+                {"name": "U_10M", "level": "10 m above ground", "alias": "u10"},
+                {"name": "V_10M", "level": "10 m above ground", "alias": "v10"},
+                {"name": "ASOB_S", "level": "surface", "alias": "asob"},
+            ],
+        },
+        timeout=15,
+    )
+    r.raise_for_status()
+    rows = r.json()
+    if not rows:
+        return pd.DataFrame(), None
 
-col_u, col_m1, col_m2 = st.columns([2, 1, 1])
+    df_ruc = pd.DataFrame(rows)
+    df_ruc["forecasted_time_dt"] = pd.to_datetime(df_ruc["forecasted_time"], utc=True)
+    df_ruc["forecasted_at_dt"] = pd.to_datetime(df_ruc["forecasted_at"], utc=True)
+    # Keep latest run per valid timestamp
+    df_ruc = (
+        df_ruc.sort_values("forecasted_at_dt")
+        .drop_duplicates(subset=["forecasted_time_dt"], keep="last")
+        .sort_values("forecasted_time_dt")
+        .reset_index(drop=True)
+    )
+    df_ruc["time_dt"] = (df_ruc["forecasted_time_dt"] + timedelta(hours=1)).dt.tz_localize(None)
+
+    if {"u10", "v10"}.issubset(df_ruc.columns):
+        df_ruc["wind_speed_10m_ruc"] = (
+            (df_ruc["u10"].astype(float) ** 2 + df_ruc["v10"].astype(float) ** 2).apply(math.sqrt) * 3.6
+        ).round(2)
+    if "pmsl" in df_ruc.columns:
+        df_ruc["pressure_msl_ruc"] = (df_ruc["pmsl"].astype(float) / 100.0).round(2)
+    if "t2m" in df_ruc.columns:
+        df_ruc["temperature_2m_ruc"] = (df_ruc["t2m"].astype(float) - 273.15).round(2)
+    if "rh2m" in df_ruc.columns:
+        df_ruc["relative_humidity_2m_ruc"] = pd.to_numeric(df_ruc["rh2m"], errors="coerce").round(1)
+    if "asob" in df_ruc.columns:
+        df_ruc["shortwave_radiation_ruc"] = pd.to_numeric(df_ruc["asob"], errors="coerce").round(1)
+
+    latest_run_utc = df_ruc["forecasted_at_dt"].max()
+    latest_run_sol = latest_run_utc + timedelta(hours=1)
+    run_str = f"{latest_run_utc.strftime('%Y-%m-%d %H:%M UTC')} ({latest_run_sol.strftime('%H:%M')} solare)"
+    return df_ruc, run_str
+
+
+st.title("Vada — Acquisizione Stazione Live (LaMMA)")
+st.caption("Vento, Pressione, Temperatura, Umidità e Radiazione Solare • Passo 15 minuti (ora solare) + Modelli Open-Meteo & MeteoHub")
+
+col_u, col_m1, col_m2, col_m3 = st.columns([2, 1, 1, 1])
 with col_u:
     unit = st.radio("Unità vento", ["km/h", "kn"], horizontal=True)
 with col_m1:
     show_arome = st.checkbox("Mostra AROME HD", value=True)
 with col_m2:
     show_icon2i = st.checkbox("Mostra ICON-2I", value=True)
+with col_m3:
+    show_ruc = st.checkbox("Mostra ICON-2I RUC", value=True)
 
 if not os.path.exists(CSV_PATH):
     st.warning(f"File dati non ancora presente in `{CSV_PATH}`. Esegui prima la GitHub Action.")
@@ -100,14 +160,29 @@ if show_arome or show_icon2i:
     except Exception as exc:
         st.warning(f"Impossibile caricare i dati Open-Meteo: {exc}")
 
-if om_runs:
-    run_parts = [
-        f"**{MODELS[k]['label']}**: Run `{om_runs[k]}`"
-        for k in ("arome", "icon2i")
-        if k in om_runs
-    ]
-    if run_parts:
-        st.info(" • ".join(run_parts))
+df_ruc = pd.DataFrame()
+ruc_run = None
+if show_ruc:
+    grib_key = st.secrets.get("GRIBSTREAM_API_KEY", "") if hasattr(st, "secrets") else ""
+    if not grib_key:
+        grib_key = os.environ.get("GRIBSTREAM_API_KEY", "")
+    if grib_key:
+        try:
+            df_ruc, ruc_run = fetch_icon2i_ruc(grib_key)
+        except Exception as exc:
+            st.warning(f"Impossibile caricare ICON-2I RUC (GribStream): {exc}")
+    else:
+        st.info("Per visualizzare **ICON-2I RUC**, imposta `GRIBSTREAM_API_KEY` nei Secrets di Streamlit.")
+
+run_parts = [
+    f"**{MODELS[k]['label']}**: Run `{om_runs[k]}`"
+    for k in ("arome", "icon2i")
+    if k in om_runs
+]
+if ruc_run:
+    run_parts.append(f"**ICON-2I RUC**: Run `{ruc_run}`")
+if run_parts:
+    st.info(" • ".join(run_parts))
 
 val_col = "ws_kmh" if unit == "km/h" else "ws_kn"
 last = df.iloc[-1]
@@ -161,6 +236,24 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
                         line=dict(dash=m_dash),
                     )
                 )
+
+    if show_ruc and not df_ruc.empty:
+        ruc_col = f"{om_col_prefix}_ruc"
+        if ruc_col in df_ruc.columns:
+            y_vals = (
+                (df_ruc[ruc_col] / 1.852).round(2)
+                if (convert_kn and unit == "kn")
+                else df_ruc[ruc_col]
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=df_ruc["time_dt"],
+                    y=y_vals,
+                    mode="lines",
+                    name="ICON-2I RUC",
+                    line=dict(dash="dashdot"),
+                )
+            )
 
     fig.update_layout(
         title=title,
