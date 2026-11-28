@@ -50,7 +50,7 @@ def fetch_openmeteo_data():
         params={
             "latitude": VADA_LAT,
             "longitude": VADA_LON,
-            "hourly": "wind_speed_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation",
+            "hourly": "wind_speed_10m,wind_direction_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation",
             "models": ",".join(m["id"] for m in MODELS.values()),
             "timezone": "Etc/GMT-1",
             "past_days": 1,
@@ -105,9 +105,15 @@ def fetch_icon2i_ruc(api_key: str):
     df_ruc["time_dt"] = (df_ruc["forecasted_time_dt"] + timedelta(hours=1)).dt.tz_localize(None)
 
     if {"u10", "v10"}.issubset(df_ruc.columns):
+        u_vals = df_ruc["u10"].astype(float)
+        v_vals = df_ruc["v10"].astype(float)
         df_ruc["wind_speed_10m_ruc"] = (
-            (df_ruc["u10"].astype(float) ** 2 + df_ruc["v10"].astype(float) ** 2).apply(math.sqrt) * 3.6
+            (u_vals ** 2 + v_vals ** 2).apply(math.sqrt) * 3.6
         ).round(2)
+        df_ruc["wind_direction_10m_ruc"] = [
+            round((math.degrees(math.atan2(-u, -v)) + 360) % 360, 1)
+            for u, v in zip(u_vals, v_vals)
+        ]
     if "pmsl" in df_ruc.columns:
         df_ruc["pressure_msl_ruc"] = (df_ruc["pmsl"].astype(float) / 100.0).round(2)
     if "t2m" in df_ruc.columns:
@@ -269,6 +275,18 @@ st.plotly_chart(
     build_chart(f"Velocità vento ({unit})", unit, df[val_col], "wind_speed_10m", convert_kn=True),
     use_container_width=True,
 )
+fig_wdir = build_chart(
+    "Direzione vento (°)",
+    "Direzione",
+    df["wd_deg"] if "wd_deg" in df.columns else pd.Series([pd.NA] * len(df)),
+    "wind_direction_10m",
+)
+fig_wdir.update_yaxes(
+    range=[0, 360],
+    tickvals=[0, 45, 90, 135, 180, 225, 270, 315, 360],
+    ticktext=["N (0°)", "NE", "E (90°)", "SE", "S (180°)", "SW", "W (270°)", "NW", "N (360°)"],
+)
+st.plotly_chart(fig_wdir, use_container_width=True)
 st.plotly_chart(
     build_chart("Pressione atmosferica (hPa)", "hPa", df["press_hpa"], "pressure_msl"),
     use_container_width=True,
