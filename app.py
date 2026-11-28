@@ -27,7 +27,7 @@ MODELS = {
 }
 
 
-@st.cache_data(ttl=600)
+@st.cache_data(ttl=1800)
 def fetch_openmeteo_data():
     runs = {}
     for key, info in MODELS.items():
@@ -164,7 +164,10 @@ if show_arome or show_icon2i:
     try:
         df_om, om_runs = fetch_openmeteo_data()
     except Exception as exc:
-        st.warning(f"Impossibile caricare i dati Open-Meteo: {exc}")
+        if "429" in str(exc):
+            st.warning("Open-Meteo temporaneamente limitato (429 Too Many Requests su IP condiviso): riprova tra qualche minuto.")
+        else:
+            st.warning(f"Impossibile caricare i dati Open-Meteo: {exc}")
 
 df_ruc = pd.DataFrame()
 ruc_run = None
