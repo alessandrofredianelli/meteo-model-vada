@@ -156,48 +156,34 @@ for col in ["ws_kmh", "ws_kn", "press_hpa", "temp_c", "rh_pct", "rad_wm2"]:
         df[col] = pd.NA
 
 @st.cache_data(ttl=300)
-def fetch_live_lamma():
-    from src.fetch_vada_lamma_15m import build_url, ocr_top_right_value, parse_header_solar_time
-    from PIL import Image
-    from io import BytesIO
-    import pytesseract
+def fetch_live_lamma_series():
+    from src.fetch_vada_lamma_15m import digitize_lamma_day
 
     now_solare = datetime.now(timezone.utc) + timedelta(hours=1)
-    row = {}
-    for var_key in ["ws_kmh", "press_hpa", "temp_c", "rh_pct", "rad_wm2"]:
-        url = build_url(var_key, now_solare)
-        r = requests.get(url, timeout=10)
-        if not r.ok:
-            continue
-        img = Image.open(BytesIO(r.content))
-        if var_key == "ws_kmh":
-            w, h = img.size
-            header_crop = img.crop((0, 0, int(w * 0.72), int(h * 0.14)))
-            header_txt = pytesseract.image_to_string(header_crop, config="--psm 6")
-            dt_sol = parse_header_solar_time(header_txt)
-            if dt_sol is None:
-                return None
-            row["time_solare"] = dt_sol.strftime("%Y-%m-%d %H:%M:%S")
-            row["source_url"] = url
-        val = ocr_top_right_value(img)
-        row[var_key] = val
+    frames = []
+    for delta_days in (1, 0):
+        day_df = digitize_lamma_day(now_solare - timedelta(days=delta_days))
+        if not day_df.empty:
+            frames.append(day_df)
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    out["fetched_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    return out
 
-    if "time_solare" not in row:
-        return None
-    if row.get("ws_kmh") is not None:
-        row["ws_kn"] = round(float(row["ws_kmh"]) / 1.852, 2)
-    row["fetched_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    return row
 
+for col in ["ws_kmh", "ws_kn", "wd_deg", "press_hpa", "temp_c", "rh_pct", "rad_wm2"]:
+    if col not in df.columns:
+        df[col] = pd.NA
 
 df["time_solare_dt"] = pd.to_datetime(df["time_solare"])
 
 try:
-    live_row = fetch_live_lamma()
-    if live_row and live_row["time_solare"] not in set(df["time_solare"].astype(str)):
-        live_df = pd.DataFrame([live_row])
+    live_df = fetch_live_lamma_series()
+    if not live_df.empty:
         live_df["time_solare_dt"] = pd.to_datetime(live_df["time_solare"])
-        df = pd.concat([df, live_df], ignore_index=True)
+        df = pd.concat([live_df, df], ignore_index=True)
+        df = df.drop_duplicates(subset=["time_solare"], keep="last")
 except Exception:
     pass
 

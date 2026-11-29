@@ -61,8 +61,8 @@ def ocr_header_time(img: Image.Image) -> datetime | None:
     try:
         import pytesseract
         w, h = img.size
-        hdr_crop = img.crop((int(w * 0.30), 0, int(w * 0.75), int(h * 0.09)))
-        hdr_txt = pytesseract.image_to_string(hdr_crop, config="--psm 7").strip()
+        hdr_crop = img.crop((0, 0, int(w * 0.75), int(h * 0.14)))
+        hdr_txt = pytesseract.image_to_string(hdr_crop, config="--psm 6").strip()
         return parse_header_solar_time(hdr_txt)
     except Exception:
         return None
@@ -126,6 +126,161 @@ def main():
 
     combined.to_csv(OUT_CSV, index=False)
     print("Aggiornato Vada 15m:", row)
+
+
+WIND_DIR_COLORS = [
+    ((0, 0, 255), 0.0),      # N
+    ((0, 128, 128), 45.0),   # NE
+    ((0, 200, 0), 90.0),     # E
+    ((200, 128, 0), 135.0),  # SE
+    ((255, 0, 0), 180.0),    # S
+    ((200, 0, 100), 225.0),  # SO
+    ((128, 0, 128), 270.0),  # O
+    ((128, 0, 255), 315.0),  # NO
+]
+
+AXIS_DEFAULTS = {
+    "ws_kmh": (0.0, 72.0),
+    "press_hpa": (995.0, 1025.0),
+    "rh_pct": (0.0, 100.0),
+    "rad_wm2": (0.0, 1200.0),
+    "temp_c": (-6.0, 30.0),
+}
+
+
+def _ocr_y_bounds(img: Image.Image, default_min: float, default_max: float) -> tuple[float, float]:
+    try:
+        import pytesseract
+        top_crop = img.crop((15, 32, 58, 49)).resize((43 * 3, 17 * 3))
+        bot_crop = img.crop((15, 203, 58, 220)).resize((43 * 3, 17 * 3))
+        t_txt = pytesseract.image_to_string(
+            top_crop, config="--psm 7 -c tessedit_char_whitelist=0123456789.-"
+        ).strip()
+        b_txt = pytesseract.image_to_string(
+            bot_crop, config="--psm 7 -c tessedit_char_whitelist=0123456789.-"
+        ).strip()
+        y_max = float(t_txt) if t_txt else default_max
+        y_min = float(b_txt) if b_txt else default_min
+        if y_max > y_min:
+            return y_min, y_max
+    except Exception:
+        pass
+    return default_min, default_max
+
+
+def _color_to_wind_dir(rgb: tuple[int, int, int]) -> float | None:
+    r, g, b = rgb
+    if r < 40 and g < 40 and b < 40:
+        return None
+    best_deg = None
+    best_dist = 1e9
+    for ref_rgb, deg in WIND_DIR_COLORS:
+        d = (r - ref_rgb[0]) ** 2 + (g - ref_rgb[1]) ** 2 + (b - ref_rgb[2]) ** 2
+        if d < best_dist:
+            best_dist = d
+            best_deg = deg
+    return best_deg if best_dist < 8000 else None
+
+
+def digitize_lamma_day(day_solare: datetime) -> pd.DataFrame:
+    import numpy as np
+    from datetime import timedelta
+
+    day_start = day_solare.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    x0, x_right = 67, 560
+    y_top, y_bot = 40, 211
+    bg = np.array([255, 255, 210])
+
+    slots_data: dict[int, dict] = {}
+    day_n_slots: int | None = None
+
+    for var_key in ["ws_kmh", "press_hpa", "temp_c", "rh_pct", "rad_wm2"]:
+        url = build_url(var_key, day_solare)
+        try:
+            resp = requests.get(url, timeout=15)
+            if resp.status_code != 200:
+                continue
+            img = Image.open(BytesIO(resp.content)).convert("RGB")
+        except Exception:
+            continue
+
+        arr = np.array(img)
+        # Detect "dati non rilevati" yellow box in center
+        center_box = arr[105:135, 230:390]
+        if ((center_box[:, :, 0] > 230) & (center_box[:, :, 1] > 230) & (center_box[:, :, 2] < 130)).mean() > 0.35:
+            continue
+
+        hdr_dt = ocr_header_time(img)
+        if hdr_dt is not None:
+            diff_min = int((hdr_dt - day_start).total_seconds() // 60)
+            n_slots = max(0, min(96, diff_min // 15))
+            if day_n_slots is None:
+                day_n_slots = n_slots
+        elif day_n_slots is not None:
+            n_slots = day_n_slots
+        else:
+            n_slots = 96
+
+        if n_slots == 0:
+            continue
+
+        d_min, d_max = AXIS_DEFAULTS[var_key]
+        y_min, y_max = _ocr_y_bounds(img, d_min, d_max)
+        last_ocr = ocr_top_right_value(img)
+
+        for i in range(n_slots):
+            cx = int(round(x0 + (i + 0.5) * (x_right - x0) / 96.0))
+            col = arr[y_top:y_bot, cx]
+
+            val = None
+            wdir = None
+            if var_key == "ws_kmh":
+                is_bar = (np.abs(col.astype(int) - bg).sum(axis=1) > 40) & (col.min(axis=1) < 180)
+                ys = np.where(is_bar)[0]
+                if len(ys):
+                    top_y = y_top + int(ys.min())
+                    val = round(y_min + (y_bot - top_y) / (y_bot - y_top) * (y_max - y_min), 1)
+                    sample_y = min(len(col) - 2, int(ys.max()) - 1)
+                    rgb = tuple(int(c) for c in col[sample_y])
+                    wdir = _color_to_wind_dir(rgb)
+            elif var_key == "press_hpa":
+                is_line = (col[:, 2] > 200) & (col[:, 0] < 80) & (col[:, 1] < 80)
+                ys = np.where(is_line)[0]
+                if len(ys):
+                    mid_y = y_top + float(ys.mean())
+                    val = round(y_min + (y_bot - mid_y) / (y_bot - y_top) * (y_max - y_min), 1)
+            elif var_key in ("rh_pct", "rad_wm2"):
+                is_line = (col[:, 0] < 50) & (col[:, 1] < 50) & (col[:, 2] < 50)
+                ys = np.where(is_line)[0]
+                if len(ys):
+                    mid_y = y_top + float(ys.mean())
+                    val = round(y_min + (y_bot - mid_y) / (y_bot - y_top) * (y_max - y_min), 1)
+                elif var_key == "rad_wm2":
+                    val = 0.0
+            elif var_key == "temp_c":
+                is_line = (col[:, 0] > 180) & (col[:, 1] < 80) & (col[:, 2] < 80)
+                ys = np.where(is_line)[0]
+                if len(ys):
+                    mid_y = y_top + float(ys.mean())
+                    val = round(y_min + (y_bot - mid_y) / (y_bot - y_top) * (y_max - y_min), 1)
+
+            if i == n_slots - 1 and last_ocr is not None:
+                val = last_ocr
+
+            slot_dt = day_start + timedelta(minutes=15 * (i + 1))
+            rec = slots_data.setdefault(i, {"time_solare": slot_dt.strftime("%Y-%m-%d %H:%M:%S")})
+            rec[var_key] = val
+            if var_key == "ws_kmh":
+                rec["ws_kn"] = round(val / 1.852, 2) if val is not None else None
+                rec["wd_deg"] = wdir
+                rec["source_url"] = url
+
+    if not slots_data:
+        return pd.DataFrame()
+
+    limit = day_n_slots if day_n_slots is not None else 96
+    rows = [slots_data[k] for k in sorted(slots_data.keys()) if k < limit]
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":
