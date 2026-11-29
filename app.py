@@ -263,6 +263,7 @@ def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame
     obs = df_obs[["time_solare_dt", "ws_kn"]].dropna().copy()
     if obs.empty:
         return pd.DataFrame()
+    obs["ws_obs"] = pd.to_numeric(obs["ws_kn"], errors="coerce")
     obs["dt"] = obs["time_solare_dt"].dt.floor("15min")
     obs = obs.drop_duplicates("dt").sort_values("dt")
 
