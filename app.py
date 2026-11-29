@@ -238,14 +238,36 @@ c4.metric("Umidità", fmt_metric(last["rh_pct"], "%"))
 c5.metric("Radiazione", fmt_metric(last["rad_wm2"], "W/m²"))
 c6.metric("Ora solare", str(last["time_solare"])[-8:-3])
 
-def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_kn: bool = False):
+def _wind_marker_kwargs(dir_series, size_arrow: int = 10):
+    dirs = pd.to_numeric(dir_series, errors="coerce")
+    symbols = ["arrow" if pd.notna(d) else "circle" for d in dirs]
+    angles = [float((d + 180) % 360) if pd.notna(d) else 0.0 for d in dirs]
+    sizes = [size_arrow if pd.notna(d) else 5 for d in dirs]
+    return dict(symbol=symbols, angle=angles, size=sizes)
+
+
+def build_chart(
+    title: str,
+    y_title: str,
+    lamma_y,
+    om_col_prefix: str,
+    convert_kn: bool = False,
+    wind_arrows: bool = False,
+):
     fig = go.Figure()
+    lamma_kwargs = {}
+    if wind_arrows and "wd_deg" in df.columns:
+        lamma_kwargs["marker"] = _wind_marker_kwargs(df["wd_deg"], size_arrow=9)
+        lamma_kwargs["customdata"] = df["wd_deg"].fillna(-1)
+        lamma_kwargs["hovertemplate"] = f"%{{y}} {y_title} • Dir: %{{customdata:.0f}}°<extra>LaMMA (misurato)</extra>"
+
     fig.add_trace(
         go.Scatter(
             x=df["time_solare_dt"],
             y=lamma_y,
             mode="lines+markers",
             name="LaMMA (misurato)",
+            **lamma_kwargs,
         )
     )
 
@@ -267,13 +289,23 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
                     if (convert_kn and unit == "kn")
                     else df_om[col_name]
                 )
+                extra_kwargs = {}
+                mode = "lines"
+                dir_col = f"wind_direction_10m_{m_id}"
+                if wind_arrows and dir_col in df_om.columns:
+                    mode = "lines+markers"
+                    extra_kwargs["marker"] = _wind_marker_kwargs(df_om[dir_col], size_arrow=10)
+                    extra_kwargs["customdata"] = df_om[dir_col].fillna(-1)
+                    extra_kwargs["hovertemplate"] = f"%{{y}} {y_title} • Dir: %{{customdata:.0f}}°<extra>{m_label}</extra>"
+
                 fig.add_trace(
                     go.Scatter(
                         x=df_om["time_dt"],
                         y=y_vals,
-                        mode="lines",
+                        mode=mode,
                         name=m_label,
                         line=dict(dash=m_dash),
+                        **extra_kwargs,
                     )
                 )
 
@@ -285,13 +317,22 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
                 if (convert_kn and unit == "kn")
                 else df_ruc[ruc_col]
             )
+            extra_kwargs = {}
+            mode = "lines"
+            if wind_arrows and "wind_direction_10m_ruc" in df_ruc.columns:
+                mode = "lines+markers"
+                extra_kwargs["marker"] = _wind_marker_kwargs(df_ruc["wind_direction_10m_ruc"], size_arrow=10)
+                extra_kwargs["customdata"] = df_ruc["wind_direction_10m_ruc"].fillna(-1)
+                extra_kwargs["hovertemplate"] = f"%{{y}} {y_title} • Dir: %{{customdata:.0f}}°<extra>ICON-2I RUC</extra>"
+
             fig.add_trace(
                 go.Scatter(
                     x=df_ruc["time_dt"],
                     y=y_vals,
-                    mode="lines",
+                    mode=mode,
                     name="ICON-2I RUC",
                     line=dict(dash="dashdot"),
+                    **extra_kwargs,
                 )
             )
 
@@ -303,7 +344,7 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
         title=title,
         yaxis_title=y_title,
         xaxis_range=[x_min, x_max],
-        height=340,
+        height=360 if wind_arrows else 340,
         hovermode="x unified",
         margin=dict(l=40, r=20, t=45, b=30),
     )
@@ -311,21 +352,16 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
 
 
 st.plotly_chart(
-    build_chart(f"Velocità vento ({unit})", unit, df[val_col], "wind_speed_10m", convert_kn=True),
+    build_chart(
+        f"Velocità e direzione vento ({unit})",
+        unit,
+        df[val_col],
+        "wind_speed_10m",
+        convert_kn=True,
+        wind_arrows=True,
+    ),
     use_container_width=True,
 )
-fig_wdir = build_chart(
-    "Direzione vento (°)",
-    "Direzione",
-    df["wd_deg"] if "wd_deg" in df.columns else pd.Series([pd.NA] * len(df)),
-    "wind_direction_10m",
-)
-fig_wdir.update_yaxes(
-    range=[0, 360],
-    tickvals=[0, 45, 90, 135, 180, 225, 270, 315, 360],
-    ticktext=["N (0°)", "NE", "E (90°)", "SE", "S (180°)", "SW", "W (270°)", "NW", "N (360°)"],
-)
-st.plotly_chart(fig_wdir, use_container_width=True)
 st.plotly_chart(
     build_chart("Pressione atmosferica (hPa)", "hPa", df["press_hpa"], "pressure_msl"),
     use_container_width=True,
