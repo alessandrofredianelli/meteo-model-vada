@@ -8,7 +8,8 @@ import requests
 import streamlit as st
 
 import numpy as np
-from src.detector_v34_live import load_v34_artifacts, evaluate_live_v34
+from src.detector_v35_live import load_v35_artifacts, evaluate_live_v35
+from src.corrector_mm_hgbr_live import load_corrector_artifacts, evaluate_live_corrector
 
 st.set_page_config(page_title="Vada Meteo Live (LaMMA)", layout="wide")
 
@@ -61,7 +62,7 @@ def fetch_openmeteo_data():
         params={
             "latitude": VADA_LAT,
             "longitude": VADA_LON,
-            "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation",
+            "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation,cloud_cover",
             "models": ",".join(m["id"] for m in MODELS.values()),
             "timezone": "Etc/GMT-1",
             "past_days": 1,
@@ -255,8 +256,13 @@ c6.metric("Ora solare", str(last["time_solare"])[-8:-3])
 # SEZIONE DETECTOR v3.4 & INDICI DI AFFIDABILITÀ LIVE
 # ==============================================================================
 @st.cache_resource
-def get_v34_artifacts():
-    return load_v34_artifacts()
+def get_v35_artifacts():
+    return load_v35_artifacts()
+
+
+@st.cache_resource
+def get_corrector_artifacts():
+    return load_corrector_artifacts()
 
 
 def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame, df_ruc_in: pd.DataFrame) -> pd.DataFrame:
@@ -301,8 +307,10 @@ def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame
 
 
 st.subheader("Affidabilità Modelli Live (Passo 15m)")
-v34_art = get_v34_artifacts()
-v34_summary, v34_df = evaluate_live_v34(df, df_om, v34_art) if (v34_art is not None and not df_om.empty) else ({}, pd.DataFrame())
+v35_art = get_v35_artifacts()
+v35_summary, v35_df = evaluate_live_v35(df, df_om, v35_art) if (v35_art is not None and not df_om.empty) else ({}, pd.DataFrame())
+corr_art = get_corrector_artifacts()
+corr_df = evaluate_live_corrector(df_om, corr_art) if (corr_art is not None and not df_om.empty) else pd.DataFrame()
 agree_df = compute_model_agreement_indices(df, df_om, df_ruc)
 agree_map = {r["Modello"]: r for _, r in agree_df.iterrows()} if not agree_df.empty else {}
 
@@ -310,15 +318,15 @@ def _rel_dot(pct: float) -> str:
     return "🟢" if pct >= 70.0 else ("🟡" if pct >= 45.0 else "🔴")
 
 cards = []
-if "AR25" in v34_summary:
-    info = v34_summary["AR25"]
-    cards.append(("AROME 2.5 (v3.4)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
+if "AR25" in v35_summary:
+    info = v35_summary["AR25"]
+    cards.append(("AROME 2.5 (v3.5)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
 if "AROME HD" in agree_map:
     r_hd = agree_map["AROME HD"]
     cards.append(("AROME HD (Accordo 2h)", r_hd["Accordo Vento (%)"], f"Scarto vento: {r_hd['Scarto Attuale (kn)']:+.1f} kn"))
-if "ICON" in v34_summary:
-    info = v34_summary["ICON"]
-    cards.append(("ICON-2I (v3.4)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
+if "ICON" in v35_summary:
+    info = v35_summary["ICON"]
+    cards.append(("ICON-2I (v3.5)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
 if "ICON-2I RUC" in agree_map:
     r_ruc = agree_map["ICON-2I RUC"]
     cards.append(("ICON-2I RUC (Accordo 2h)", r_ruc["Accordo Vento (%)"], f"Scarto vento: {r_ruc['Scarto Attuale (kn)']:+.1f} kn"))
@@ -329,11 +337,11 @@ if cards:
         with c_cols[idx]:
             st.metric(label=f"{_rel_dot(pct_c)} {title_c}", value=f"{pct_c:.1f}%", delta=delta_c, delta_color="off")
 
-if v34_summary:
-    st.markdown("**Elementi che determinano l'affidabilità attuale (v3.4)**")
+if v35_summary:
+    st.markdown("**Elementi che determinano l'affidabilità attuale (v3.5)**")
     factor_rows = []
     tag_labels = {"AR25": "AROME 2.5", "ICON": "ICON-2I"}
-    for tag, info in v34_summary.items():
+    for tag, info in v35_summary.items():
         dir_txt = f"{info['err_dir_deg']:.0f}°" if info.get("err_dir_deg") is not None else "N/D"
         factor_rows.append({
             "Modello": tag_labels.get(tag, tag),
@@ -352,22 +360,22 @@ now_solare_ui = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo
 x_min_win = now_solare_ui.replace(hour=0, minute=0, second=0, microsecond=0)
 x_max_win = (now_solare_ui + timedelta(days=1)).replace(hour=23, minute=59, second=59, microsecond=0)
 
-if not v34_df.empty:
+if not v35_df.empty:
     fig_det = make_subplots(specs=[[{"secondary_y": True}]])
     for tag, label, col in [("AR25", "AROME 2.5", "#1f77b4"), ("ICON", "ICON-2I", "#2ca02c")]:
-        if f"Aff_{tag}" in v34_df.columns:
+        if f"Aff_{tag}" in v35_df.columns:
             fig_det.add_trace(
-                go.Scatter(x=v34_df["dt"], y=v34_df[f"Aff_{tag}"], mode="lines", name=f"Affidabilità % ({label})", line=dict(color=col, width=2)),
+                go.Scatter(x=v35_df["dt"], y=v35_df[f"Aff_{tag}"], mode="lines", name=f"Affidabilità % ({label})", line=dict(color=col, width=2)),
                 secondary_y=False,
             )
             fig_det.add_trace(
-                go.Scatter(x=v34_df["dt"], y=v34_df[f"cusum_{tag}"], mode="lines", name=f"CUSUM ({label})", line=dict(color=col, dash="dot", width=1.6)),
+                go.Scatter(x=v35_df["dt"], y=v35_df[f"cusum_{tag}"], mode="lines", name=f"CUSUM ({label})", line=dict(color=col, dash="dot", width=1.6)),
                 secondary_y=True,
             )
     fig_det.update_yaxes(title_text="Affidabilità (%)", range=[0, 105], secondary_y=False)
     fig_det.update_yaxes(title_text="CUSUM", secondary_y=True)
     fig_det.update_layout(
-        title="Andamento Affidabilità v3.4 (%) e CUSUM",
+        title="Andamento Affidabilità v3.5 (%) e CUSUM",
         xaxis_range=[x_min_win, x_max_win],
         height=320,
         hovermode="x unified",
@@ -490,17 +498,48 @@ def build_chart(
     return fig
 
 
-st.plotly_chart(
-    build_chart(
-        f"Velocità e direzione vento ({unit})",
-        unit,
-        df[val_col],
-        "wind_speed_10m",
-        convert_kn=True,
-        wind_arrows=True,
-    ),
-    use_container_width=True,
+wind_fig = build_chart(
+    f"Velocità e direzione vento ({unit})",
+    unit,
+    df[val_col],
+    "wind_speed_10m",
+    convert_kn=True,
+    wind_arrows=True,
 )
+if not corr_df.empty:
+    suf_u = "kn" if unit == "kn" else "kmh"
+    wind_fig.add_trace(
+        go.Scatter(
+            x=corr_df["dt"],
+            y=corr_df[f"ws_q90_{suf_u}"].round(1),
+            mode="lines",
+            line=dict(width=0),
+            showlegend=False,
+            hoverinfo="skip",
+        )
+    )
+    wind_fig.add_trace(
+        go.Scatter(
+            x=corr_df["dt"],
+            y=corr_df[f"ws_q10_{suf_u}"].round(1),
+            mode="lines",
+            line=dict(width=0),
+            fill="tonexty",
+            fillcolor="rgba(148, 103, 189, 0.14)",
+            name="Banda P10–P90 (AI)",
+            hoverinfo="skip",
+        )
+    )
+    wind_fig.add_trace(
+        go.Scatter(
+            x=corr_df["dt"],
+            y=corr_df[f"ws_corr_{suf_u}"].round(1),
+            mode="lines",
+            name="Correttore AI (AR25+ICON Q50→Q75)",
+            line=dict(color="#9467bd", width=2.8),
+        )
+    )
+st.plotly_chart(wind_fig, use_container_width=True)
 st.plotly_chart(
     build_chart("Pressione atmosferica (hPa)", "hPa", df["press_hpa"], "pressure_msl"),
     use_container_width=True,
