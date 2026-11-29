@@ -1,0 +1,13 @@
+# Dati pesanti e data lake
+data_lake/
+*.parquet
+*.nc
+*.csv
+!data/live/vada_lamma_15m.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/

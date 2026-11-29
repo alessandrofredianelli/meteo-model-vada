@@ -7,6 +7,9 @@ from plotly.subplots import make_subplots
 import requests
 import streamlit as st
 
+import numpy as np
+from src.detector_v34_live import load_v34_artifacts, evaluate_live_v34
+
 st.set_page_config(page_title="Vada Meteo Live (LaMMA)", layout="wide")
 
 CSV_PATH = os.environ.get("VADA_LIVE_CSV", "data/live/vada_lamma_15m.csv")
@@ -14,13 +17,21 @@ VADA_LAT = 43.35
 VADA_LON = 10.45
 
 MODELS = {
+    "arome25": {
+        "id": "meteofrance_arome_france",
+        "meta_id": "meteofrance_arome_france_hd",
+        "label": "AROME 2.5",
+        "dash": "solid",
+    },
     "arome": {
         "id": "meteofrance_arome_france_hd",
+        "meta_id": "meteofrance_arome_france_hd",
         "label": "AROME HD",
         "dash": "dash",
     },
     "icon2i": {
         "id": "italia_meteo_arpae_icon_2i",
+        "meta_id": "italia_meteo_arpae_icon_2i",
         "label": "ICON-2I",
         "dash": "dot",
     },
@@ -33,7 +44,7 @@ def fetch_openmeteo_data():
     for key, info in MODELS.items():
         try:
             r_meta = requests.get(
-                f"https://api.open-meteo.com/data/{info['id']}/static/meta.json",
+                f"https://api.open-meteo.com/data/{info.get('meta_id', info['id'])}/static/meta.json",
                 timeout=8,
             )
             if r_meta.ok:
@@ -50,7 +61,7 @@ def fetch_openmeteo_data():
         params={
             "latitude": VADA_LAT,
             "longitude": VADA_LON,
-            "hourly": "wind_speed_10m,wind_direction_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation",
+            "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,temperature_2m,relative_humidity_2m,shortwave_radiation",
             "models": ",".join(m["id"] for m in MODELS.values()),
             "timezone": "Etc/GMT-1",
             "past_days": 1,
@@ -132,15 +143,17 @@ def fetch_icon2i_ruc(api_key: str):
 st.title("Vada — Acquisizione Stazione Live (LaMMA)")
 st.caption("Vento, Pressione, Temperatura, Umidità e Radiazione Solare • Passo 15 minuti (ora solare) + Modelli Open-Meteo & MeteoHub")
 
-col_u, col_m1, col_m2, col_m3 = st.columns([2, 1, 1, 1])
+col_u, col_m0, col_m1, col_m2, col_m3 = st.columns([1.6, 1, 1, 1, 1])
 with col_u:
     unit = st.radio("Unità vento", ["km/h", "kn"], horizontal=True)
+with col_m0:
+    show_arome25 = st.checkbox("AROME 2.5", value=True)
 with col_m1:
-    show_arome = st.checkbox("Mostra AROME HD", value=True)
+    show_arome = st.checkbox("AROME HD", value=True)
 with col_m2:
-    show_icon2i = st.checkbox("Mostra ICON-2I", value=True)
+    show_icon2i = st.checkbox("ICON-2I", value=True)
 with col_m3:
-    show_ruc = st.checkbox("Mostra ICON-2I RUC", value=True)
+    show_ruc = st.checkbox("ICON-2I RUC", value=True)
 
 if not os.path.exists(CSV_PATH):
     st.warning(f"File dati non ancora presente in `{CSV_PATH}`. Esegui prima la GitHub Action.")
@@ -191,7 +204,7 @@ df = df.sort_values("time_solare_dt").reset_index(drop=True)
 
 df_om = pd.DataFrame()
 om_runs = {}
-if show_arome or show_icon2i:
+if show_arome25 or show_arome or show_icon2i:
     try:
         df_om, om_runs = fetch_openmeteo_data()
     except Exception as exc:
@@ -216,7 +229,7 @@ if show_ruc:
 
 run_parts = [
     f"**{MODELS[k]['label']}**: Run `{om_runs[k]}`"
-    for k in ("arome", "icon2i")
+    for k in ("arome25", "arome", "icon2i")
     if k in om_runs
 ]
 if ruc_run:
@@ -237,6 +250,92 @@ c3.metric("Temperatura", fmt_metric(last["temp_c"], "°C"))
 c4.metric("Umidità", fmt_metric(last["rh_pct"], "%"))
 c5.metric("Radiazione", fmt_metric(last["rad_wm2"], "W/m²"))
 c6.metric("Ora solare", str(last["time_solare"])[-8:-3])
+
+# ==============================================================================
+# SEZIONE DETECTOR v3.4 & INDICI DI AFFIDABILITÀ LIVE
+# ==============================================================================
+@st.cache_resource
+def get_v34_artifacts():
+    return load_v34_artifacts()
+
+
+def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame, df_ruc_in: pd.DataFrame) -> pd.DataFrame:
+    obs = df_obs[["time_solare_dt", "ws_kn"]].dropna().copy()
+    if obs.empty:
+        return pd.DataFrame()
+    obs["dt"] = obs["time_solare_dt"].dt.floor("15min")
+    obs = obs.drop_duplicates("dt").sort_values("dt")
+
+    candidates = []
+    if not df_om_in.empty:
+        om_idx = df_om_in.copy().set_index("time_dt").sort_index()
+        for key in ("arome25", "arome", "icon2i"):
+            ws_col = f"wind_speed_10m_{MODELS[key]['id']}"
+            if ws_col in om_idx.columns and om_idx[ws_col].notna().any():
+                candidates.append((MODELS[key]["label"], pd.to_numeric(om_idx[ws_col], errors="coerce") / 1.852))
+    if not df_ruc_in.empty and "wind_speed_10m_ruc" in df_ruc_in.columns:
+        ruc_idx = df_ruc_in.copy().set_index("time_dt").sort_index()
+        candidates.append(("ICON-2I RUC", pd.to_numeric(ruc_idx["wind_speed_10m_ruc"], errors="coerce") / 1.852))
+
+    rows = []
+    for label, ser_kn in candidates:
+        ser_15 = ser_kn.resample("15min").interpolate(method="time", limit=4)
+        mrg = pd.merge(obs, ser_15.rename("ws_mod").reset_index(), left_on="dt", right_on="time_dt", how="inner").dropna()
+        if mrg.empty:
+            continue
+        recent = mrg.tail(8)
+        err = recent["ws_mod"] - recent["ws_obs"]
+        mae_2h = float(np.mean(np.abs(err)))
+        bias_2h = float(np.mean(err))
+        err_now = float(mrg.iloc[-1]["ws_mod"] - mrg.iloc[-1]["ws_obs"])
+        accordo_pct = float(np.clip(100.0 * np.exp(-mae_2h / 5.0), 0.0, 100.0))
+        rows.append({
+            "Modello": label,
+            "Accordo Vento (%)": round(accordo_pct, 1),
+            "MAE 2h (kn)": round(mae_2h, 2),
+            "Bias 2h (kn)": round(bias_2h, 2),
+            "Scarto Attuale (kn)": round(err_now, 2),
+        })
+    return pd.DataFrame(rows)
+
+
+st.subheader("Detector v3.4 & Indici di Affidabilità Modelli (Passo 15m)")
+v34_art = get_v34_artifacts()
+v34_summary, v34_df = evaluate_live_v34(df, df_om, v34_art) if (v34_art is not None and not df_om.empty) else ({}, pd.DataFrame())
+
+if v34_summary:
+    d_cols = st.columns(len(v34_summary))
+    tag_labels = {"AR25": "AROME 2.5", "ICON": "ICON-2I"}
+    for idx, (tag, info) in enumerate(v34_summary.items()):
+        icon = "🟢" if info["stato"] == "IN BOLLA" else ("🟡" if info["stato"] == "ATTENZIONE" else "🔴")
+        with d_cols[idx]:
+            st.metric(
+                label=f"{icon} Detector v3.4 — {tag_labels.get(tag, tag)}",
+                value=f"{info['aff_pct']:.1f}% ({info['stato']})",
+                delta=f"CUSUM: {info['cusum']:.2f} / {info['h_thr']:.2f} • Scarto: {info['err_ws_kn']:.1f} kn",
+                delta_color="inverse" if info["stato"] != "IN BOLLA" else "normal",
+            )
+
+agree_df = compute_model_agreement_indices(df, df_om, df_ruc)
+if not agree_df.empty:
+    st.dataframe(agree_df, use_container_width=True, hide_index=True)
+
+if not v34_df.empty:
+    fig_det = make_subplots(specs=[[{"secondary_y": True}]])
+    for tag, label, col in [("AR25", "AROME 2.5", "#1f77b4"), ("ICON", "ICON-2I", "#2ca02c")]:
+        if f"Aff_{tag}" in v34_df.columns:
+            fig_det.add_trace(
+                go.Scatter(x=v34_df["dt"], y=v34_df[f"Aff_{tag}"], mode="lines", name=f"Affidabilità % ({label})", line=dict(color=col, width=2)),
+                secondary_y=False,
+            )
+            fig_det.add_trace(
+                go.Scatter(x=v34_df["dt"], y=v34_df[f"cusum_{tag}"], mode="lines", name=f"CUSUM ({label})", line=dict(color=col, dash="dot", width=1.6)),
+                secondary_y=True,
+            )
+    fig_det.update_yaxes(title_text="Affidabilità (%)", range=[0, 105], secondary_y=False)
+    fig_det.update_yaxes(title_text="CUSUM", secondary_y=True)
+    fig_det.update_layout(title="Andamento Affidabilità v3.4 (%) e CUSUM", height=320, hovermode="x unified", margin=dict(l=40, r=40, t=45, b=30))
+    st.plotly_chart(fig_det, use_container_width=True)
 
 def _wind_marker_kwargs(dir_series, size_arrow: int = 10):
     dirs = pd.to_numeric(dir_series, errors="coerce")
@@ -273,6 +372,8 @@ def build_chart(
 
     if not df_om.empty:
         active_models = []
+        if show_arome25:
+            active_models.append("arome25")
         if show_arome:
             active_models.append("arome")
         if show_icon2i:
