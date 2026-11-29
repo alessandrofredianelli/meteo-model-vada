@@ -295,9 +295,14 @@ def build_chart(title: str, y_title: str, lamma_y, om_col_prefix: str, convert_k
                 )
             )
 
+    now_solare_ui = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
+    x_min = (now_solare_ui - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    x_max = (now_solare_ui + timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)
+
     fig.update_layout(
         title=title,
         yaxis_title=y_title,
+        xaxis_range=[x_min, x_max],
         height=340,
         hovermode="x unified",
         margin=dict(l=40, r=20, t=45, b=30),
