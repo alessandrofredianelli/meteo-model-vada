@@ -300,26 +300,57 @@ def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame
     return pd.DataFrame(rows)
 
 
-st.subheader("Detector v3.4 & Indici di Affidabilità Modelli (Passo 15m)")
+st.subheader("Affidabilità Modelli Live (Passo 15m)")
 v34_art = get_v34_artifacts()
 v34_summary, v34_df = evaluate_live_v34(df, df_om, v34_art) if (v34_art is not None and not df_om.empty) else ({}, pd.DataFrame())
+agree_df = compute_model_agreement_indices(df, df_om, df_ruc)
+agree_map = {r["Modello"]: r for _, r in agree_df.iterrows()} if not agree_df.empty else {}
+
+def _rel_dot(pct: float) -> str:
+    return "🟢" if pct >= 70.0 else ("🟡" if pct >= 45.0 else "🔴")
+
+cards = []
+if "AR25" in v34_summary:
+    info = v34_summary["AR25"]
+    cards.append(("AROME 2.5 (v3.4)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
+if "AROME HD" in agree_map:
+    r_hd = agree_map["AROME HD"]
+    cards.append(("AROME HD (Accordo 2h)", r_hd["Accordo Vento (%)"], f"Scarto vento: {r_hd['Scarto Attuale (kn)']:+.1f} kn"))
+if "ICON" in v34_summary:
+    info = v34_summary["ICON"]
+    cards.append(("ICON-2I (v3.4)", info["aff_pct"], f"Scarto vento: {info['err_ws_kn']:.1f} kn"))
+if "ICON-2I RUC" in agree_map:
+    r_ruc = agree_map["ICON-2I RUC"]
+    cards.append(("ICON-2I RUC (Accordo 2h)", r_ruc["Accordo Vento (%)"], f"Scarto vento: {r_ruc['Scarto Attuale (kn)']:+.1f} kn"))
+
+if cards:
+    c_cols = st.columns(len(cards))
+    for idx, (title_c, pct_c, delta_c) in enumerate(cards):
+        with c_cols[idx]:
+            st.metric(label=f"{_rel_dot(pct_c)} {title_c}", value=f"{pct_c:.1f}%", delta=delta_c, delta_color="off")
 
 if v34_summary:
-    d_cols = st.columns(len(v34_summary))
+    st.markdown("**Elementi che determinano l'affidabilità attuale (v3.4)**")
+    factor_rows = []
     tag_labels = {"AR25": "AROME 2.5", "ICON": "ICON-2I"}
-    for idx, (tag, info) in enumerate(v34_summary.items()):
-        icon = "🟢" if info["stato"] == "IN BOLLA" else ("🟡" if info["stato"] == "ATTENZIONE" else "🔴")
-        with d_cols[idx]:
-            st.metric(
-                label=f"{icon} Detector v3.4 — {tag_labels.get(tag, tag)}",
-                value=f"{info['aff_pct']:.1f}% ({info['stato']})",
-                delta=f"CUSUM: {info['cusum']:.2f} / {info['h_thr']:.2f} • Scarto: {info['err_ws_kn']:.1f} kn",
-                delta_color="inverse" if info["stato"] != "IN BOLLA" else "normal",
-            )
+    for tag, info in v34_summary.items():
+        dir_txt = f"{info['err_dir_deg']:.0f}°" if info.get("err_dir_deg") is not None else "N/D"
+        factor_rows.append({
+            "Modello": tag_labels.get(tag, tag),
+            "Affidabilità (%)": f"{info['aff_pct']:.1f}%",
+            "Scarto Intensità (kn)": info["err_ws_kn"],
+            "Scarto Direzione (°)": dir_txt,
+            "Errore Vettoriale (kn)": info["err_vec_kn"],
+            "Trend Errore 1h (kn)": f"{info['derr_1h_kn']:+.2f}",
+            "Errore Rampa 3h (kn)": info["err_acc3h_kn"],
+            "Scarto ΔP 3h (hPa)": info["err_dP_3h_hpa"],
+            "Deficit Radiazione (%)": f"{info['rad_def_pct']:.1f}%",
+        })
+    st.dataframe(pd.DataFrame(factor_rows), use_container_width=True, hide_index=True)
 
-agree_df = compute_model_agreement_indices(df, df_om, df_ruc)
-if not agree_df.empty:
-    st.dataframe(agree_df, use_container_width=True, hide_index=True)
+now_solare_ui = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
+x_min_win = now_solare_ui.replace(hour=0, minute=0, second=0, microsecond=0)
+x_max_win = (now_solare_ui + timedelta(days=1)).replace(hour=23, minute=59, second=59, microsecond=0)
 
 if not v34_df.empty:
     fig_det = make_subplots(specs=[[{"secondary_y": True}]])
@@ -335,7 +366,13 @@ if not v34_df.empty:
             )
     fig_det.update_yaxes(title_text="Affidabilità (%)", range=[0, 105], secondary_y=False)
     fig_det.update_yaxes(title_text="CUSUM", secondary_y=True)
-    fig_det.update_layout(title="Andamento Affidabilità v3.4 (%) e CUSUM", height=320, hovermode="x unified", margin=dict(l=40, r=40, t=45, b=30))
+    fig_det.update_layout(
+        title="Andamento Affidabilità v3.4 (%) e CUSUM",
+        xaxis_range=[x_min_win, x_max_win],
+        height=320,
+        hovermode="x unified",
+        margin=dict(l=40, r=40, t=45, b=30),
+    )
     st.plotly_chart(fig_det, use_container_width=True)
 
 def _wind_marker_kwargs(dir_series, size_arrow: int = 10):
@@ -439,8 +476,8 @@ def build_chart(
             )
 
     now_solare_ui = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
-    x_min = (now_solare_ui - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
-    x_max = (now_solare_ui + timedelta(days=2)).replace(hour=0, minute=0, second=0, microsecond=0)
+    x_min = now_solare_ui.replace(hour=0, minute=0, second=0, microsecond=0)
+    x_max = (now_solare_ui + timedelta(days=1)).replace(hour=23, minute=59, second=59, microsecond=0)
 
     fig.update_layout(
         title=title,

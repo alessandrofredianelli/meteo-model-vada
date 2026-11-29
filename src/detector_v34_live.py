@@ -186,6 +186,12 @@ def evaluate_live_v34(df_lamma: pd.DataFrame, df_om: pd.DataFrame, artifacts: di
             "h_thr": h_thr,
             "stato": stato,
             "err_ws_kn": round(float(last_row[f"err_ws_{tag}"]), 2),
+            "err_dir_deg": round(float(last_row[f"err_dir_{tag}"]), 0) if has_dir else None,
+            "err_vec_kn": round(float(last_row[f"err_vec_{tag}"]), 2),
+            "derr_1h_kn": round(float(last_row[f"derr_1h_{tag}"]), 2),
+            "err_acc3h_kn": round(float(last_row[f"err_acc3h_{tag}"]), 2) if pd.notna(last_row[f"err_acc3h_{tag}"]) else 0.0,
+            "err_dP_3h_hpa": round(float(last_row[f"err_dP_3h_{tag}"]), 2),
+            "rad_def_pct": round(float(last_row[f"rad_def_{tag}"]) * 100.0, 1),
             "has_dir": has_dir,
         }
 
