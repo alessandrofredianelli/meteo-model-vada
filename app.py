@@ -10,6 +10,7 @@ import streamlit as st
 import numpy as np
 from src.detector_v35_live import load_v35_artifacts, evaluate_live_v35
 from src.corrector_mm_hgbr_live import load_corrector_artifacts, evaluate_live_corrector
+from src.nowcaster_vada_live import load_nowcaster_artifacts, evaluate_live_nowcaster
 
 st.set_page_config(page_title="Vada Meteo Live (LaMMA)", layout="wide")
 
@@ -265,6 +266,11 @@ def get_corrector_artifacts():
     return load_corrector_artifacts()
 
 
+@st.cache_resource
+def get_nowcaster_artifacts():
+    return load_nowcaster_artifacts()
+
+
 def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame, df_ruc_in: pd.DataFrame) -> pd.DataFrame:
     obs = df_obs[["time_solare_dt", "ws_kn"]].dropna().copy()
     if obs.empty:
@@ -311,6 +317,28 @@ v35_art = get_v35_artifacts()
 v35_summary, v35_df = evaluate_live_v35(df, df_om, v35_art) if (v35_art is not None and not df_om.empty) else ({}, pd.DataFrame())
 corr_art = get_corrector_artifacts()
 corr_df = evaluate_live_corrector(df_om, corr_art) if (corr_art is not None and not df_om.empty) else pd.DataFrame()
+now_art = get_nowcaster_artifacts()
+now_summary, now_df = (
+    evaluate_live_nowcaster(df, df_om, corr_df, now_art)
+    if (now_art is not None and not df_om.empty and not corr_df.empty)
+    else ({}, pd.DataFrame())
+)
+if "ws_1h_kn" in now_summary:
+    suf_n = "kn" if unit == "kn" else "kmh"
+    st.markdown(f"**Nowcasting Vento Live Stage 2 (da misura `{now_summary['t0_str']}` solare → `+4h`)**")
+    nc1, nc2, nc3 = st.columns(3)
+    for col_ui, tag_h, lbl_h in [(nc1, "1h", "+1h"), (nc2, "2h", "+2h"), (nc3, "3h", "+3h")]:
+        if f"ws_{tag_h}_{suf_n}" in now_summary:
+            v_h = now_summary[f"ws_{tag_h}_{suf_n}"]
+            q10_h = now_summary[f"q10_{tag_h}_{suf_n}"]
+            q90_h = now_summary[f"q90_{tag_h}_{suf_n}"]
+            d_ai = now_summary[f"delta_ai_{tag_h}_{suf_n}"]
+            col_ui.metric(
+                label=f"Nowcast {lbl_h} (P10–P90: {q10_h:.1f}–{q90_h:.1f} {unit})",
+                value=f"{v_h:.1f} {unit}",
+                delta=f"{d_ai:+.1f} {unit} vs AI Statico",
+                delta_color="off",
+            )
 agree_df = compute_model_agreement_indices(df, df_om, df_ruc)
 agree_map = {r["Modello"]: r for _, r in agree_df.iterrows()} if not agree_df.empty else {}
 
@@ -536,7 +564,40 @@ if not corr_df.empty:
             y=corr_df[f"ws_corr_{suf_u}"].round(1),
             mode="lines",
             name="Correttore AI (AR25+ICON Q50→Q75)",
-            line=dict(color="#9467bd", width=2.8),
+            line=dict(color="#9467bd", width=2.6),
+        )
+    )
+if not now_df.empty:
+    suf_u = "kn" if unit == "kn" else "kmh"
+    wind_fig.add_trace(
+        go.Scatter(
+            x=now_df["dt"],
+            y=now_df[f"ws_now_q90_{suf_u}"].round(1),
+            mode="lines",
+            line=dict(width=0),
+            showlegend=False,
+            hoverinfo="skip",
+        )
+    )
+    wind_fig.add_trace(
+        go.Scatter(
+            x=now_df["dt"],
+            y=now_df[f"ws_now_q10_{suf_u}"].round(1),
+            mode="lines",
+            line=dict(width=0),
+            fill="tonexty",
+            fillcolor="rgba(214, 39, 40, 0.16)",
+            name="Banda P10–P90 (Nowcast)",
+            hoverinfo="skip",
+        )
+    )
+    wind_fig.add_trace(
+        go.Scatter(
+            x=now_df["dt"],
+            y=now_df[f"ws_now_{suf_u}"].round(1),
+            mode="lines",
+            name="Nowcast Live Stage 2 (0→+4h)",
+            line=dict(color="#d62728", width=3.2),
         )
     )
 st.plotly_chart(wind_fig, use_container_width=True)
