@@ -11,6 +11,7 @@ import numpy as np
 from src.detector_v35_live import load_v35_artifacts, evaluate_live_v35
 from src.corrector_mm_hgbr_live import load_corrector_artifacts, evaluate_live_corrector
 from src.nowcaster_vada_live import load_nowcaster_artifacts, evaluate_live_nowcaster
+from src.meteonetwork_client import fetch_meteonetwork_sentinels, compute_mesoscale_diagnostics
 
 st.set_page_config(page_title="Vada Meteo Live (LaMMA)", layout="wide")
 
@@ -236,6 +237,29 @@ run_parts = [
 ]
 if ruc_run:
     run_parts.append(f"**ICON-2I RUC**: Run `{ruc_run}`")
+@st.cache_data(ttl=900)
+def get_live_meteonetwork(tok: str):
+    return fetch_meteonetwork_sentinels(tok)
+
+
+mnw_token = ""
+try:
+    mnw_token = st.secrets.get("METEONETWORK_TOKEN", "") if hasattr(st, "secrets") else ""
+except Exception:
+    mnw_token = ""
+if not mnw_token:
+    mnw_token = os.environ.get("METEONETWORK_TOKEN", "")
+
+df_mnw = pd.DataFrame()
+mnw_warn = None
+mnw_diag = {}
+if mnw_token:
+    try:
+        df_mnw, mnw_warn = get_live_meteonetwork(mnw_token)
+        mnw_diag = compute_mesoscale_diagnostics(df_mnw)
+    except Exception as exc:
+        mnw_warn = f"Impossibile interrogare MeteoNetwork API: {exc}"
+
 if run_parts:
     st.info(" • ".join(run_parts))
 
@@ -245,13 +269,77 @@ last = df.iloc[-1]
 def fmt_metric(val, suffix):
     return f"{val} {suffix}" if pd.notna(val) else "N/D"
 
+temp_kpi_str = fmt_metric(last["temp_c"], "°C")
+if temp_kpi_str == "N/D" and "local_temp_c" in mnw_diag:
+    temp_kpi_str = f"{mnw_diag['local_temp_c']:.1f} °C (Rosignano)"
+
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 c1.metric("Vento attuale", fmt_metric(last[val_col], unit))
 c2.metric("Pressione", fmt_metric(last["press_hpa"], "hPa"))
-c3.metric("Temperatura", fmt_metric(last["temp_c"], "°C"))
+c3.metric("Temperatura", temp_kpi_str)
 c4.metric("Umidità", fmt_metric(last["rh_pct"], "%"))
 c5.metric("Radiazione", fmt_metric(last["rad_wm2"], "W/m²"))
 c6.metric("Ora solare", str(last["time_solare"])[-8:-3])
+
+if mnw_warn:
+    st.warning(mnw_warn)
+
+if not df_mnw.empty:
+    st.subheader("Sentinelle Mesoscala Live (MeteoNetwork API v3 • Ora Solare)")
+    m1, m2, m3, m4 = st.columns(4)
+    if "delta_t_c" in mnw_diag:
+        m1.metric(
+            f"ΔT Terra–Mare ({mnw_diag['delta_t_ref']})",
+            f"{mnw_diag['delta_t_c']:+.1f} °C",
+            delta=mnw_diag["delta_t_regime"],
+            delta_color="off",
+        )
+    if "delta_p_hpa" in mnw_diag:
+        m2.metric(
+            f"ΔP Interno–Costa ({mnw_diag['delta_p_ref']})",
+            f"{mnw_diag['delta_p_hpa']:+.1f} hPa",
+            delta=mnw_diag["delta_p_regime"],
+            delta_color="off",
+        )
+    by_c = {r["code"]: r for _, r in df_mnw.iterrows()}
+    w_key = "ws_kmh" if unit == "km/h" else "ws_kn"
+    g_key = "gust_kmh" if unit == "km/h" else "gust_kn"
+    if "tsc265" in by_c and pd.notna(by_c["tsc265"][w_key]):
+        rl = by_c["tsc265"]
+        g_txt = f"Raff. {rl[g_key]:.1f} {unit} • " if pd.notna(rl[g_key]) else ""
+        m3.metric(
+            f"Sopravento NNW: Livorno ({rl['Ora Solare']})",
+            f"{rl[w_key]:.1f} {unit}",
+            delta=f"{g_txt}Dir {rl['wd_card']} ({rl['wd_deg']:.0f}°)" if pd.notna(rl["wd_deg"]) else f"{g_txt}Dir {rl['wd_card']}",
+            delta_color="off",
+        )
+    if "tsc201" in by_c and pd.notna(by_c["tsc201"][w_key]):
+        rc = by_c["tsc201"]
+        g_txt = f"Raff. {rc[g_key]:.1f} {unit} • " if pd.notna(rc[g_key]) else ""
+        m4.metric(
+            f"Mare Aperto: Capraia ({rc['Ora Solare']})",
+            f"{rc[w_key]:.1f} {unit}",
+            delta=f"{g_txt}Dir {rc['wd_card']} ({rc['wd_deg']:.0f}°)" if pd.notna(rc["wd_deg"]) else f"{g_txt}Dir {rc['wd_card']}",
+            delta_color="off",
+        )
+
+    disp_rows = []
+    for _, r_m in df_mnw.iterrows():
+        d_str = f"{r_m['wd_card']} ({r_m['wd_deg']:.0f}°)" if pd.notna(r_m["wd_deg"]) else str(r_m["wd_card"])
+        disp_rows.append({
+            "Codice": r_m["code"],
+            "Stazione": r_m["Stazione"],
+            "Ruolo": r_m["Ruolo"],
+            "Ora Solare": r_m["Ora Solare"],
+            f"Vento ({unit})": round(float(r_m[w_key]), 1) if pd.notna(r_m[w_key]) else None,
+            f"Raffica ({unit})": round(float(r_m[g_key]), 1) if pd.notna(r_m[g_key]) else None,
+            "Direzione": d_str,
+            "Temp (°C)": r_m["temp_c"],
+            "UR (%)": r_m["rh_pct"],
+            "Pressione MSL (hPa)": r_m["smlp_hpa"],
+            "Radiazione (W/m²)": r_m["rad_wm2"],
+        })
+    st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True)
 
 # ==============================================================================
 # SEZIONE DETECTOR v3.4 & INDICI DI AFFIDABILITÀ LIVE
