@@ -12,6 +12,7 @@ from src.detector_v35_live import load_v35_artifacts, evaluate_live_v35
 from src.corrector_mm_hgbr_live import load_corrector_artifacts, evaluate_live_corrector
 from src.nowcaster_vada_live import load_nowcaster_artifacts, evaluate_live_nowcaster
 from src.meteonetwork_client import fetch_meteonetwork_sentinels, compute_mesoscale_diagnostics
+from src.cfr_client import fetch_cfr_sentinels
 
 st.set_page_config(page_title="Vada Meteo Live (LaMMA)", layout="wide")
 
@@ -367,6 +368,77 @@ if not df_mnw.empty:
             "Radiazione (W/m²)": r_m["rad_wm2"],
         })
     st.dataframe(pd.DataFrame(disp_rows), use_container_width=True, hide_index=True)
+
+
+from src.cfr_client import fetch_cfr_sentinels, CFR_STATIONS, _deg_to_card
+
+
+@st.cache_data(ttl=600)
+def get_live_cfr_sentinels():
+    sent_csv = os.environ.get("SENTINELS_LIVE_CSV", "data/live/sentinels_15m.csv")
+    if os.path.exists(sent_csv):
+        try:
+            sdf = pd.read_csv(sent_csv, dtype={"code": str})
+            cfr_df = sdf[sdf["source"] == "cfr"].copy()
+            if not cfr_df.empty:
+                cfr_df["time_solare_dt"] = pd.to_datetime(cfr_df["time_solare"])
+                now_sol = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
+                age_min = (now_sol - cfr_df["time_solare_dt"].max()).total_seconds() / 60.0
+                if age_min <= 40.0:
+                    rows = []
+                    for meta in CFR_STATIONS:
+                        sub = cfr_df[cfr_df["code"] == meta["code"]].sort_values("time_solare_dt")
+                        if sub.empty:
+                            continue
+                        last_dt = sub["time_solare_dt"].iloc[-1]
+                        def _lv(col):
+                            s = sub[col].dropna() if col in sub.columns else pd.Series(dtype=float)
+                            return s.iloc[-1] if not s.empty else None
+                        wd_v = _lv("wd_deg")
+                        rows.append({
+                            "code": meta["code"],
+                            "Stazione": meta["short"],
+                            "Ruolo": meta["role"],
+                            "Ora Solare": last_dt.strftime("%H:%M"),
+                            "time_solare": last_dt.strftime("%Y-%m-%d %H:%M:%S"),
+                            "ws_kmh": _lv("ws_kmh"),
+                            "ws_kn": _lv("ws_kn"),
+                            "gust_kmh": _lv("gust_kmh"),
+                            "gust_kn": _lv("gust_kn"),
+                            "wd_deg": wd_v,
+                            "wd_card": _deg_to_card(wd_v),
+                            "temp_c": _lv("temp_c"),
+                            "rh_pct": _lv("rh_pct"),
+                        })
+                    if rows:
+                        return pd.DataFrame(rows), cfr_df, None
+        except Exception:
+            pass
+    return fetch_cfr_sentinels()
+
+
+df_cfr, df_cfr_series, cfr_warn = get_live_cfr_sentinels()
+if cfr_warn:
+    st.warning(cfr_warn)
+elif not df_cfr.empty:
+    st.subheader("Sentinelle Entroterra Immediato (CFR Toscana • 15m Ora Solare)")
+    w_key = "ws_kmh" if unit == "km/h" else "ws_kn"
+    g_key = "gust_kmh" if unit == "km/h" else "gust_kn"
+    cfr_rows = []
+    for _, r_c in df_cfr.iterrows():
+        d_str = f"{r_c['wd_card']} ({r_c['wd_deg']:.0f}°)" if pd.notna(r_c["wd_deg"]) else str(r_c["wd_card"])
+        cfr_rows.append({
+            "Codice": r_c["code"],
+            "Stazione": r_c["Stazione"],
+            "Ruolo": r_c["Ruolo"],
+            "Ora Solare": r_c["Ora Solare"],
+            f"Vento ({unit})": round(float(r_c[w_key]), 1) if pd.notna(r_c[w_key]) else None,
+            f"Raffica ({unit})": round(float(r_c[g_key]), 1) if pd.notna(r_c[g_key]) else None,
+            "Direzione": d_str,
+            "Temp (°C)": r_c["temp_c"],
+            "UR (%)": r_c["rh_pct"],
+        })
+    st.dataframe(pd.DataFrame(cfr_rows), use_container_width=True, hide_index=True)
 
 # ==============================================================================
 # SEZIONE DETECTOR v3.4 & INDICI DI AFFIDABILITÀ LIVE

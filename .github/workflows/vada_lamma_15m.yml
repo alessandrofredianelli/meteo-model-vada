@@ -35,13 +35,19 @@ jobs:
           VADA_LIVE_CSV: data/live/vada_lamma_15m.csv
         run: python src/fetch_vada_lamma_15m.py
 
+      - name: Fetch CFR Toscana, Sesto (2395) and MeteoNetwork sentinels 15m
+        env:
+          METEONETWORK_TOKEN: ${{ secrets.METEONETWORK_TOKEN }}
+          SENTINELS_LIVE_CSV: data/live/sentinels_15m.csv
+        run: python src/fetch_sentinels_15m.py
+
       - name: Commit and push if new data arrived
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/live/vada_lamma_15m.csv
+          git add data/live/vada_lamma_15m.csv data/live/sentinels_15m.csv
           if ! git diff --staged --quiet; then
-            git commit -m "chore(live): update Vada LaMMA 15m multi-sensor observation"
+            git commit -m "chore(live): update Vada LaMMA & sentinels 15m observation"
             git push
           else
             echo "Nessuna nuova rilevazione da committare."
