@@ -17,13 +17,14 @@ def evaluate_live_nowcaster(
     df_om: pd.DataFrame,
     corr_df: pd.DataFrame,
     artifacts: dict,
+    df_sesto: pd.DataFrame | None = None,
 ):
     """
     Calcola in tempo reale (passo 15 min, ora solare Etc/GMT-1) la traiettoria di
-    Nowcasting Stage 2 da t0 (ultima misura reale LaMMA) fino a t0 + 4h:
+    Nowcasting Stage 2 (v1 Solo Vada o v2 Vada + Sesto Fiorentino 2395) da t0 fino a +4h/+5h:
     - Ancoraggio esatto a t0 su ws_obs(t0)
-    - Modelli dedicati a +30m, +60m (+1h), +120m (+2h), +180m (+3h)
-    - Raccordo continuo sul Correttore AI (MM_HGBR) a +240m (+4h)
+    - Modelli quantili diretti agli orizzonti in `artifacts['horizons_min']`
+    - Raccordo continuo sul Correttore AI (MM_HGBR) a `fade_end_min`
     """
     if artifacts is None or df_lamma is None or df_lamma.empty or df_om is None or df_om.empty or corr_df is None or corr_df.empty:
         return {}, pd.DataFrame()
@@ -54,6 +55,31 @@ def evaluate_live_nowcaster(
         obs["u_obs"] = np.nan
         obs["v_obs"] = np.nan
 
+    # Integrazione opzionale Sesto Fiorentino (2395) a passo 15m
+    if df_sesto is not None and not df_sesto.empty:
+        st = df_sesto.copy()
+        s_dt_col = "time_solare_dt" if "time_solare_dt" in st.columns else "time_solare"
+        st["dt"] = pd.to_datetime(st[s_dt_col]).dt.floor("15min")
+        st = st.drop_duplicates("dt", keep="last").sort_values("dt")
+        st["ws_sesto"] = pd.to_numeric(st["ws_kn"], errors="coerce") if "ws_kn" in st.columns else np.nan
+        wd_s = pd.to_numeric(st["wd_deg"], errors="coerce") if "wd_deg" in st.columns else np.nan
+        rad_s = np.deg2rad(wd_s)
+        st["u_sesto"] = -st["ws_sesto"] * np.sin(rad_s)
+        st["v_sesto"] = -st["ws_sesto"] * np.cos(rad_s)
+        st["T_sesto"] = pd.to_numeric(st["temp_c"], errors="coerce") if "temp_c" in st.columns else np.nan
+        st["P_sesto"] = pd.to_numeric(st["press_hpa"], errors="coerce") if "press_hpa" in st.columns else np.nan
+        st["RH_sesto"] = pd.to_numeric(st["rh_pct"], errors="coerce") if "rh_pct" in st.columns else np.nan
+        st["rad_sesto"] = pd.to_numeric(st["rad_wm2"], errors="coerce") if "rad_wm2" in st.columns else np.nan
+        obs = pd.merge(
+            obs,
+            st[["dt", "ws_sesto", "u_sesto", "v_sesto", "T_sesto", "P_sesto", "RH_sesto", "rad_sesto"]],
+            on="dt",
+            how="left",
+        )
+    else:
+        for col_s in ["ws_sesto", "u_sesto", "v_sesto", "T_sesto", "P_sesto", "RH_sesto", "rad_sesto"]:
+            obs[col_s] = np.nan
+
     # Prepara griglia 15m di Open-Meteo (km/h -> kn) + Correttore AI
     om = df_om.copy()
     om["dt"] = pd.to_datetime(om["time_dt"])
@@ -74,20 +100,20 @@ def evaluate_live_nowcaster(
         om["u_AR25"] = om["ws_AR25"]
         om["v_AR25"] = 0.0
 
+    om["T_AR25"] = pd.to_numeric(om[f"temperature_2m_{ar_suf}"], errors="coerce") if f"temperature_2m_{ar_suf}" in om.columns else np.nan
     om["rad_AR25"] = pd.to_numeric(om[f"shortwave_radiation_{ar_suf}"], errors="coerce") if f"shortwave_radiation_{ar_suf}" in om.columns else np.nan
     om["cld_AR25"] = pd.to_numeric(om[f"cloud_cover_{ar_suf}"], errors="coerce") if f"cloud_cover_{ar_suf}" in om.columns else np.nan
 
     c_idx = corr_df.drop_duplicates("dt").sort_values("dt").set_index("dt")[["ws_corr_kn", "ws_q10_kn", "ws_q90_kn"]].rename(
         columns={"ws_corr_kn": "ws_corr", "ws_q10_kn": "mm_q10", "ws_q90_kn": "mm_q90"}
     )
-    nwp_hr = om[["ws_AR25", "ws_ICON", "u_AR25", "v_AR25", "rad_AR25", "cld_AR25"]].join(c_idx, how="inner")
+    nwp_hr = om[["ws_AR25", "ws_ICON", "u_AR25", "v_AR25", "T_AR25", "rad_AR25", "cld_AR25"]].join(c_idx, how="inner")
     if nwp_hr.empty:
         return {}, pd.DataFrame()
 
     nwp15 = nwp_hr.resample("15min").interpolate("time", limit=4).reset_index()
     nwp15["hour_float"] = nwp15["dt"].dt.hour + nwp15["dt"].dt.minute / 60.0
 
-    # Allinea storico osservato fino a t0 con nwp15
     hist = pd.merge(obs, nwp15, on="dt", how="inner").sort_values("dt").reset_index(drop=True)
     if hist.empty:
         return {}, pd.DataFrame()
@@ -106,6 +132,12 @@ def evaluate_live_nowcaster(
     hist["res_corr_1h_mean"] = hist.groupby("date")["res_corr_t0"].transform(lambda s: s.rolling(4, min_periods=1).mean())
     hist["rad_def_t0"] = (hist["rad_obs"] - hist["rad_AR25"]) / (hist["rad_AR25"] + 50.0)
 
+    p_off_sv = float(artifacts.get("p_off_sesto_vada", -6.0))
+    hist["dP_sesto_vada"] = (hist["P_sesto"] - p_off_sv) - hist["P_obs"]
+    hist["ddP_sesto_vada_2h"] = np.where(hist["dt"].diff(8) == pd.Timedelta(minutes=120), hist["dP_sesto_vada"].diff(8), np.nan)
+    hist["dT_sesto_costa"] = hist["T_sesto"] - hist["T_AR25"]
+    hist["dT_2h_sesto"] = np.where(hist["dt"].diff(8) == pd.Timedelta(minutes=8 * 15), hist["T_sesto"].diff(8), np.nan)
+
     row_t0 = hist.iloc[-1]
     t0 = row_t0["dt"]
     doy = t0.dayofyear
@@ -118,7 +150,6 @@ def evaluate_live_nowcaster(
     feat_order = artifacts["feature_order"]
     fut_base_cols = artifacts["fut_base_cols"]
 
-    # Costruisci nodi chiave: 0m (osservato), +30m, +60m, +120m, +180m (Stage 2), +240m (raccordo Correttore AI)
     knots = [
         {
             "dt": t0,
@@ -186,8 +217,12 @@ def evaluate_live_nowcaster(
         "t0_str": t0.strftime("%H:%M"),
         "ws_t0_kn": round(float(row_t0["ws_obs"]), 1),
         "ws_t0_kmh": round(float(row_t0["ws_obs"]) * 1.852, 1),
+        "has_sesto": bool(pd.notna(row_t0.get("T_sesto")) or pd.notna(row_t0.get("P_sesto"))),
+        "dp_sesto_vada_hpa": round(float(row_t0["dP_sesto_vada"]), 1) if pd.notna(row_t0.get("dP_sesto_vada")) else None,
+        "dt_sesto_costa_c": round(float(row_t0["dT_sesto_costa"]), 1) if pd.notna(row_t0.get("dT_sesto_costa")) else None,
+        "t_sesto_c": round(float(row_t0["T_sesto"]), 1) if pd.notna(row_t0.get("T_sesto")) else None,
     }
-    for h_m, tag_l in [(60, "1h"), (120, "2h"), (180, "3h")]:
+    for h_m, tag_l in [(60, "1h"), (120, "2h"), (180, "3h"), (240, "4h")]:
         if h_m in by_lead.index:
             r_l = by_lead.loc[h_m]
             summary[f"ws_{tag_l}_kn"] = round(float(r_l["ws_now_kn"]), 1)

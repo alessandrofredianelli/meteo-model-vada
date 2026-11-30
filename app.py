@@ -176,9 +176,11 @@ def fetch_live_lamma_series():
     from src.fetch_vada_lamma_15m import digitize_lamma_day
 
     now_solare = datetime.now(timezone.utc) + timedelta(hours=1)
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "Mozilla/5.0"})
     frames = []
     for delta_days in (1, 0):
-        day_df = digitize_lamma_day(now_solare - timedelta(days=delta_days))
+        day_df = digitize_lamma_day(now_solare - timedelta(days=delta_days), station_id="3950", session=sess)
         if not day_df.empty:
             frames.append(day_df)
     if not frames:
@@ -186,6 +188,25 @@ def fetch_live_lamma_series():
     out = pd.concat(frames, ignore_index=True)
     out["fetched_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     return out
+
+
+@st.cache_data(ttl=600)
+def fetch_live_sesto_series():
+    from src.fetch_vada_lamma_15m import digitize_lamma_day
+
+    now_solare = datetime.now(timezone.utc) + timedelta(hours=1)
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "Mozilla/5.0"})
+    frames = []
+    for delta_days in (1, 0):
+        day_df = digitize_lamma_day(now_solare - timedelta(days=delta_days), station_id="2395", session=sess)
+        if not day_df.empty:
+            frames.append(day_df)
+    if not frames:
+        return pd.DataFrame()
+    out = pd.concat(frames, ignore_index=True)
+    out["time_solare_dt"] = pd.to_datetime(out["time_solare"])
+    return out.drop_duplicates(subset=["time_solare"], keep="last").sort_values("time_solare_dt").reset_index(drop=True)
 
 
 for col in ["ws_kmh", "ws_kn", "wd_deg", "press_hpa", "temp_c", "rh_pct", "rad_wm2"]:
@@ -202,6 +223,12 @@ try:
         df = df.drop_duplicates(subset=["time_solare"], keep="last")
 except Exception:
     pass
+
+df_sesto = pd.DataFrame()
+try:
+    df_sesto = fetch_live_sesto_series()
+except Exception:
+    df_sesto = pd.DataFrame()
 
 df = df.sort_values("time_solare_dt").reset_index(drop=True)
 
@@ -407,15 +434,29 @@ corr_art = get_corrector_artifacts()
 corr_df = evaluate_live_corrector(df_om, corr_art) if (corr_art is not None and not df_om.empty) else pd.DataFrame()
 now_art = get_nowcaster_artifacts()
 now_summary, now_df = (
-    evaluate_live_nowcaster(df, df_om, corr_df, now_art)
+    evaluate_live_nowcaster(df, df_om, corr_df, now_art, df_sesto=df_sesto)
     if (now_art is not None and not df_om.empty and not corr_df.empty)
     else ({}, pd.DataFrame())
 )
 if "ws_1h_kn" in now_summary:
     suf_n = "kn" if unit == "kn" else "kmh"
-    st.markdown(f"**Nowcasting Vento Live Stage 2 (da misura `{now_summary['t0_str']}` solare → `+4h`)**")
-    nc1, nc2, nc3 = st.columns(3)
-    for col_ui, tag_h, lbl_h in [(nc1, "1h", "+1h"), (nc2, "2h", "+2h"), (nc3, "3h", "+3h")]:
+    sesto_badge = ""
+    if now_summary.get("has_sesto"):
+        parts_s = []
+        if now_summary.get("t_sesto_c") is not None:
+            parts_s.append(f"T Sesto: `{now_summary['t_sesto_c']:.1f} °C`")
+        if now_summary.get("dt_sesto_costa_c") is not None:
+            parts_s.append(f"ΔT Sesto−Costa: `{now_summary['dt_sesto_costa_c']:+.1f} °C`")
+        if now_summary.get("dp_sesto_vada_hpa") is not None:
+            parts_s.append(f"ΔP Sesto−Vada: `{now_summary['dp_sesto_vada_hpa']:+.1f} hPa`")
+        if parts_s:
+            sesto_badge = " • Asse Firenze–Vada (`2395`): " + ", ".join(parts_s)
+    st.markdown(f"**Nowcasting Vento Live Stage 2 (da misura `{now_summary['t0_str']}` solare → `+5h`)**{sesto_badge}")
+    horizons_ui = [("1h", "+1h"), ("2h", "+2h"), ("3h", "+3h")]
+    if f"ws_4h_{suf_n}" in now_summary:
+        horizons_ui.append(("4h", "+4h"))
+    n_cols = st.columns(len(horizons_ui))
+    for col_ui, (tag_h, lbl_h) in zip(n_cols, horizons_ui):
         if f"ws_{tag_h}_{suf_n}" in now_summary:
             v_h = now_summary[f"ws_{tag_h}_{suf_n}"]
             q10_h = now_summary[f"q10_{tag_h}_{suf_n}"]
@@ -684,7 +725,7 @@ if not now_df.empty:
             x=now_df["dt"],
             y=now_df[f"ws_now_{suf_u}"].round(1),
             mode="lines",
-            name="Nowcast Live Stage 2 (0→+4h)",
+            name="Nowcast Live Stage 2 (0→+5h)",
             line=dict(color="#d62728", width=3.2),
         )
     )
