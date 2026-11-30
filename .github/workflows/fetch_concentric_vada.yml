@@ -1,0 +1,43 @@
+name: Fetch Concentric 89pts + 4 ERA5 Corners Vada
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fetch_openmeteo_matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task:
+          - "2024_H1"
+          - "2024_H2"
+          - "2025_H1"
+          - "2025_H2"
+          - "2026_H1"
+          - "2026_H2"
+          - "ERA5_CORNERS"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -q numpy pandas pyarrow
+
+      - name: Run Open-Meteo worker (${{ matrix.task }})
+        run: |
+          mkdir -p out_artifacts
+          python3 research/fetch_openmeteo_concentric_vada.py --task "${{ matrix.task }}" --out-dir out_artifacts
+
+      - name: Upload parquet artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vada_om_${{ matrix.task }}
+          path: out_artifacts/*
+          retention-days: 5
