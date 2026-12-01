@@ -32,12 +32,25 @@ def _fetch_openmeteo_json(url: str, timeout: int = 25) -> list[dict]:
         return [data] if isinstance(data, dict) else data
 
 
-def fetch_engine_nwp_today(date_str: str, artifacts: dict, end_date_str: str | None = None) -> pd.DataFrame:
+def fetch_engine_nwp_today(
+    date_str: str,
+    artifacts: dict,
+    end_date_str: str | None = None,
+    base_url: str | None = None,
+) -> pd.DataFrame:
     """
     Scarica in tempo reale (ora solare Etc/GMT-1) i 16 punti chiave del Motore del Maestrale
-    da Open-Meteo Forecast API (AROME 2.5km + ICON-2I 2.2km) per `date_str..end_date_str`.
+    da Open-Meteo Forecast / Historical Forecast API (AROME 2.5km + ICON-2I 2.2km) per `date_str..end_date_str`.
     """
     e_dt = end_date_str or date_str
+    if base_url is None:
+        today_sol = (pd.Timestamp.utcnow().tz_localize(None) + pd.Timedelta(hours=1)).normalize()
+        req_dt = pd.to_datetime(date_str).normalize()
+        if req_dt < (today_sol - pd.Timedelta(days=2)):
+            base_url = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+        else:
+            base_url = "https://api.open-meteo.com/v1/forecast"
+
     node_coords = artifacts["node_coords"]
     node_ids = artifacts["selected_node_ids"]
     lats = [node_coords[nid][0] for nid in node_ids]
@@ -45,7 +58,7 @@ def fetch_engine_nwp_today(date_str: str, artifacts: dict, end_date_str: str | N
 
     # 1. AROME superficie + 100m su tutti i 16 punti
     url_ar_s = (
-        "https://api.open-meteo.com/v1/forecast"
+        f"{base_url}"
         f"?latitude={','.join(map(str, lats))}&longitude={','.join(map(str, lons))}"
         f"&start_date={date_str}&end_date={e_dt}"
         f"&hourly={','.join(VARS_AROME_ALL)}&models=meteofrance_arome_france"
@@ -58,7 +71,7 @@ def fetch_engine_nwp_today(date_str: str, artifacts: dict, end_date_str: str | N
     u_lats = [node_coords[nid][0] for nid in r4_ids]
     u_lons = [node_coords[nid][1] for nid in r4_ids]
     url_ar_u = (
-        "https://api.open-meteo.com/v1/forecast"
+        f"{base_url}"
         f"?latitude={','.join(map(str, u_lats))}&longitude={','.join(map(str, u_lons))}"
         f"&start_date={date_str}&end_date={e_dt}"
         f"&hourly={','.join(VARS_UPPER_925_850)}&models=meteofrance_arome_france"
@@ -69,7 +82,7 @@ def fetch_engine_nwp_today(date_str: str, artifacts: dict, end_date_str: str | N
     # 3. ICON-2I superficie + 925/850 hPa sul Centro R0 (1 punto)
     lat0, lon0 = node_coords["R0_0km_C"]
     url_ic = (
-        "https://api.open-meteo.com/v1/forecast"
+        f"{base_url}"
         f"?latitude={lat0}&longitude={lon0}"
         f"&start_date={date_str}&end_date={e_dt}"
         f"&hourly={','.join(VARS_AROME_ALL[:5] + VARS_UPPER_925_850)}&models=italia_meteo_arpae_icon_2i"
