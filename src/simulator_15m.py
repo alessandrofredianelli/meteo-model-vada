@@ -487,7 +487,7 @@ def render_simulator_html(day_payload: dict) -> str:
           <span class="legend-item"><span class="swatch" style="background:var(--fg)"></span>Vento Reale (15m)</span>
           <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>AROME 10m</span>
           <span class="legend-item"><span class="swatch" style="background:#f97316"></span>Nowcast v3 (+5h)</span>
-          <span class="legend-item"><span class="swatch" style="background:#a855f7"></span>Cambio Regime</span>
+          <span class="legend-item"><span class="swatch" style="background:#a855f7"></span>Giro/Soglia</span>
         </div>
       </div>
 
@@ -522,7 +522,7 @@ def render_simulator_html(day_payload: dict) -> str:
               <th>Vento Reale</th>
               <th>AROME</th>
               <th>ar.aff</th>
-              <th>Cambio / Prob</th>
+              <th>Giro/Soglia</th>
               <th>Now v3 +1h</th>
               <th>Now v3 +2h</th>
               <th>Now v3 +3h</th>
@@ -735,7 +735,7 @@ def render_simulator_html(day_payload: dict) -> str:
         ctx.restore();
       }}
 
-      // 5b. Cambio regime previsto + percentuale (senza etichetta 3D)
+      // 5b. Giro/Soglia previsto + percentuale
       const oraCambio = fr[12];
       const cambioMin = (oraCambio && oraCambio !== "-" && oraCambio.includes(":")) ? tToMin(oraCambio) : null;
       if (cambioMin !== null && cambioMin >= minT && cambioMin <= maxT) {{
@@ -765,7 +765,7 @@ def render_simulator_html(day_payload: dict) -> str:
         ctx.stroke();
 
         ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
-        const lblC = "⚡ Cambio " + oraCambio;
+        const lblC = "⚡ Giro/Soglia " + oraCambio;
         const pTxt = `${{p3d}}%`;
         const lblCW = ctx.measureText(lblC).width;
         const pW = ctx.measureText(pTxt).width;
@@ -784,7 +784,7 @@ def render_simulator_html(day_payload: dict) -> str:
         ctx.font = "bold 11px ui-monospace, SFMono-Regular, Menlo, monospace";
         ctx.fillStyle = engCol;
         ctx.beginPath(); ctx.arc(padL + 12, H - padB - 12, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillText(`${{p3d}}% (no cambio)`, padL + 20, H - padB - 8);
+        ctx.fillText(`${{p3d}}% (no giro/soglia)`, padL + 20, H - padB - 8);
         ctx.restore();
       }}
 
