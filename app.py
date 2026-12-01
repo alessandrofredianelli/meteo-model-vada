@@ -10,7 +10,17 @@ import streamlit as st
 import numpy as np
 from src.detector_v35_live import load_v35_artifacts, evaluate_live_v35
 from src.corrector_mm_hgbr_live import load_corrector_artifacts, evaluate_live_corrector
-from src.nowcaster_vada_live import load_nowcaster_artifacts, evaluate_live_nowcaster
+from src.nowcaster_vada_live import (
+    load_nowcaster_artifacts,
+    evaluate_live_nowcaster,
+    load_nowcaster_v3_artifacts,
+    evaluate_live_nowcaster_v3,
+)
+from src.maestrale_engine_live import (
+    load_maestrale_engine_artifacts,
+    fetch_engine_nwp_today,
+    run_maestrale_engine_inference,
+)
 from src.meteonetwork_client import fetch_meteonetwork_sentinels, compute_mesoscale_diagnostics
 from src.cfr_client import fetch_cfr_sentinels
 
@@ -458,6 +468,30 @@ def get_nowcaster_artifacts():
     return load_nowcaster_artifacts()
 
 
+@st.cache_resource
+def get_nowcaster_v3_artifacts():
+    return load_nowcaster_v3_artifacts()
+
+
+@st.cache_resource
+def get_maestrale_engine_artifacts():
+    try:
+        return load_maestrale_engine_artifacts()
+    except Exception:
+        return None
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def fetch_cached_engine_3d_nwp(today_str: str, tomorrow_str: str) -> pd.DataFrame:
+    art = get_maestrale_engine_artifacts()
+    if art is None:
+        return pd.DataFrame()
+    try:
+        return fetch_engine_nwp_today(today_str, art, end_date_str=tomorrow_str)
+    except Exception:
+        return pd.DataFrame()
+
+
 def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame, df_ruc_in: pd.DataFrame) -> pd.DataFrame:
     obs = df_obs[["time_solare_dt", "ws_kn"]].dropna().copy()
     if obs.empty:
@@ -499,31 +533,94 @@ def compute_model_agreement_indices(df_obs: pd.DataFrame, df_om_in: pd.DataFrame
     return pd.DataFrame(rows)
 
 
+st.subheader("Motore del Maestrale 3D (Sfondamento & Raffica >=16 kn / 1h)")
+now_solare_hdr = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
+today_sol_str = now_solare_hdr.strftime("%Y-%m-%d")
+tomorrow_sol_str = (now_solare_hdr + timedelta(days=1)).strftime("%Y-%m-%d")
+eng_art = get_maestrale_engine_artifacts()
+df_engine_3d = fetch_cached_engine_3d_nwp(today_sol_str, tomorrow_sol_str) if eng_art is not None else pd.DataFrame()
+
+if eng_art is not None and not df_engine_3d.empty:
+    df_eng_today = df_engine_3d[df_engine_3d["dt"].dt.strftime("%Y-%m-%d") == today_sol_str].copy()
+    if not df_eng_today.empty:
+        df_obs_am_live = pd.DataFrame()
+        if not df.empty and "time_solare_dt" in df.columns:
+            obs_t = df[df["time_solare_dt"].dt.strftime("%Y-%m-%d") == today_sol_str].copy()
+            hr_obs = obs_t["time_solare_dt"].dt.hour + obs_t["time_solare_dt"].dt.minute / 60.0
+            df_obs_am_live = obs_t[hr_obs.between(8.0, 11.75)].copy()
+        eng_res = run_maestrale_engine_inference(
+            df_eng_today,
+            df_obs_am=df_obs_am_live if len(df_obs_am_live) >= 4 else None,
+            artifacts=eng_art,
+        )
+        sem_icon = "🟢" if eng_res["semaforo"] == "VERDE" else ("🟡" if eng_res["semaforo"] == "GIALLO" else "🔴")
+        d3 = eng_res["diagnostics"]
+        e_cols = st.columns(4)
+        e_cols[0].metric(
+            label=f"{sem_icon} Verdetto Motore 3D",
+            value=eng_res["semaforo"],
+            delta=eng_res["verdict"],
+            delta_color="off",
+        )
+        e_cols[1].metric(
+            label="Prob. Raffica >=16 kn (1h)",
+            value=f"{int(round(eng_res['prob_gust16_1h'] * 100))}%",
+            delta=(f"Prob. Sfondamento: {int(round(eng_res['prob_sfondamento'] * 100))}%" if eng_res["prob_sfondamento"] is not None else eng_res["regime"].split("—")[0].strip()),
+            delta_color="off",
+        )
+        e_cols[2].metric(
+            label="Ora Inizio Stimata (Solare)",
+            value=eng_res["ora_inizio_stimata"],
+            delta=eng_res["regime_source"],
+            delta_color="off",
+        )
+        e_cols[3].metric(
+            label="Grecale Quota 925 hPa (Cross30)",
+            value=f"{d3['cross30_925_pm']:+.1f} kn",
+            delta=f"Lapse: {d3['lapse_925_850_pm']:.1f}°C | ΔP 20km: {d3['dP_R4_NNW_SSE_pm']:+.2f} hPa",
+            delta_color="off",
+        )
+
 st.subheader("Affidabilità Modelli Live (Passo 15m)")
 v35_art = get_v35_artifacts()
 v35_summary, v35_df = evaluate_live_v35(df, df_om, v35_art) if (v35_art is not None and not df_om.empty) else ({}, pd.DataFrame())
 corr_art = get_corrector_artifacts()
 corr_df = evaluate_live_corrector(df_om, corr_art) if (corr_art is not None and not df_om.empty) else pd.DataFrame()
-now_art = get_nowcaster_artifacts()
+
+now_v3_art = get_nowcaster_v3_artifacts()
 now_summary, now_df = (
-    evaluate_live_nowcaster(df, df_om, corr_df, now_art, df_sesto=df_sesto)
-    if (now_art is not None and not df_om.empty and not corr_df.empty)
+    evaluate_live_nowcaster_v3(df, df_om, corr_df, df_engine_3d, now_v3_art)
+    if (now_v3_art is not None and not df_om.empty and not corr_df.empty and not df_engine_3d.empty)
     else ({}, pd.DataFrame())
 )
+if "ws_1h_kn" not in now_summary:
+    now_art = get_nowcaster_artifacts()
+    now_summary, now_df = (
+        evaluate_live_nowcaster(df, df_om, corr_df, now_art, df_sesto=df_sesto)
+        if (now_art is not None and not df_om.empty and not corr_df.empty)
+        else ({}, pd.DataFrame())
+    )
+
 if "ws_1h_kn" in now_summary:
     suf_n = "kn" if unit == "kn" else "kmh"
-    sesto_badge = ""
-    if now_summary.get("has_sesto"):
-        parts_s = []
-        if now_summary.get("t_sesto_c") is not None:
-            parts_s.append(f"T Sesto: `{now_summary['t_sesto_c']:.1f} °C`")
-        if now_summary.get("dt_sesto_costa_c") is not None:
-            parts_s.append(f"ΔT Sesto−Costa: `{now_summary['dt_sesto_costa_c']:+.1f} °C`")
-        if now_summary.get("dp_sesto_vada_hpa") is not None:
-            parts_s.append(f"ΔP Sesto−Vada: `{now_summary['dp_sesto_vada_hpa']:+.1f} hPa`")
-        if parts_s:
-            sesto_badge = " • Asse Firenze–Vada (`2395`): " + ", ".join(parts_s)
-    st.markdown(f"**Nowcasting Vento Live Stage 2 (da misura `{now_summary['t0_str']}` solare → `+5h`)**{sesto_badge}")
+    if now_summary.get("version") == "v3_3d_engine":
+        now_badge = (
+            f" • **Stage 2 v3 (Motore 3D + Persistenza)** "
+            f"`Cross30: {now_summary['cross30_925_kn']:+.1f} kn | Lapse: {now_summary['lapse_925_850_c']:.1f}°C | ΔP 20km: {now_summary['dp_r4_hpa']:+.2f} hPa`"
+        )
+    else:
+        now_badge = " • Stage 2 v2 (fallback)"
+        if now_summary.get("has_sesto"):
+            parts_s = []
+            if now_summary.get("t_sesto_c") is not None:
+                parts_s.append(f"T Sesto: `{now_summary['t_sesto_c']:.1f} °C`")
+            if now_summary.get("dt_sesto_costa_c") is not None:
+                parts_s.append(f"ΔT Sesto−Costa: `{now_summary['dt_sesto_costa_c']:+.1f} °C`")
+            if now_summary.get("dp_sesto_vada_hpa") is not None:
+                parts_s.append(f"ΔP Sesto−Vada: `{now_summary['dp_sesto_vada_hpa']:+.1f} hPa`")
+            if parts_s:
+                now_badge += " • Asse Firenze–Vada (`2395`): " + ", ".join(parts_s)
+    st.markdown(f"**Nowcasting Vento Live (da misura `{now_summary['t0_str']}` solare → `+5h`)**{now_badge}")
     horizons_ui = [("1h", "+1h"), ("2h", "+2h"), ("3h", "+3h")]
     if f"ws_4h_{suf_n}" in now_summary:
         horizons_ui.append(("4h", "+4h"))
