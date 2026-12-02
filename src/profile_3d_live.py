@@ -149,14 +149,14 @@ def evaluate_live_profile_3d(
         0.0,
     )
     w_div = np.clip((div_3d - div_lo) / max(div_hi - div_lo, 1e-6), 0.0, 1.0)
-    w_rega = np.where(
+    is_rega_strong = (
         (df["eng_is_regA"].values == 1.0)
         & (df["eng_prob"].values >= rega_prob_min)
         & (df["pm_ws100_off_max"].values >= rega_ws100_pm_min)
-        & (df["dt_eng_turn"].values >= rega_dt_min),
-        rega_w,
-        0.0,
+        & (df["dt_eng_turn"].values >= rega_dt_min)
     )
+    w_rega = np.where(is_rega_strong, rega_w, 0.0)
+    ws_pure3d = np.where(is_rega_strong & (p_l2 >= 16.0), 0.10 * p_l2 + 0.90 * p_q75, ws_pure3d)
     w_3d = np.maximum(w_min, np.maximum(w_div, w_rega))
     ws_prof3d = (1.0 - w_3d) * df["ws_corr_kn"].values + w_3d * ws_pure3d
 

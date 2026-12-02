@@ -1015,21 +1015,25 @@ def evaluate_live_nowcaster_v5(
         p10 = min((1.0 - w_3d) * ps10 + w_3d * p3_10, p50)
         p90 = max((1.0 - w_3d) * ps90 + w_3d * p3_90, p50)
 
-        # Sblocco buco di rotazione Regime A su +30m / +60m verso il Profilo 3D AI
+        # Allineamento coerente con Profilo 3D AI in Regime A forte post-giro (+30m..+3h)
         if (
-            h_min in (30, 60)
+            h_min in (30, 60, 120, 180)
             and is_rega_strong_turn
             and prof3d_15_idx is not None
             and t_fut in prof3d_15_idx.index
         ):
             p3d_fut = float(prof3d_15_idx.loc[t_fut])
-            if np.isfinite(p3d_fut) and ws_t0 < (p3d_fut - 2.0):
-                alpha_lull = 0.50 if h_min == 30 else 0.75
-                shift = alpha_lull * (p3d_fut - p50)
-                if shift > 0.0:
-                    p50 = p50 + shift
-                    p10 = min(p10 + shift, p50)
-                    p90 = max(p90 + shift, p50)
+            if np.isfinite(p3d_fut) and p3d_fut > p50:
+                if h_min == 30:
+                    beta = 0.50
+                elif h_min == 60:
+                    beta = 0.75
+                else:
+                    beta = 0.65
+                shift = beta * (p3d_fut - p50)
+                p50 = p50 + shift
+                p10 = min(p10 + shift, p50)
+                p90 = max(p90 + shift, p50)
 
         knots.append({
             "dt": t_fut, "lead_min": int(h_min),

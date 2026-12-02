@@ -309,6 +309,15 @@ def build_day_simulation_payload(date_str: str) -> dict:
             _clean_val(r["ws_prof3d_kn"], 1),
         ])
 
+    # Ora di passaggio a soglia 15.5 kn del Profilo 3D AI (per stabilizzare Regime B)
+    t_prof3d_155 = None
+    if not p3_15.empty:
+        p3_day_pm = p3_15[(p3_15["dt"] >= f"{date_str} 10:00:00") & (p3_15["dt"] <= f"{date_str} 20:00:00")]
+        hit = p3_day_pm[p3_day_pm["ws_prof3d_kn"] >= 15.5]
+        if not hit.empty:
+            t_hit = hit["dt"].iloc[0]
+            t_prof3d_155 = t_hit.hour + t_hit.minute / 60.0
+
     # Build causal frames `f` from 09:00 to 18:00 every 15 minutes
     frames_compact = []
     max_obs_dt = obs_day["time_solare_dt"].max() if not obs_day.empty else None
@@ -324,13 +333,31 @@ def build_day_simulation_payload(date_str: str) -> dict:
             continue
         cur = obs_until_t0.iloc[-1]
 
-        am_cut = min(t0, pd.Timestamp(f"{date_str} 11:45:00"))
-        obs_am = obs_day[(obs_day["time_solare_dt"] >= f"{date_str} 08:00:00") & (obs_day["time_solare_dt"] <= am_cut)].copy()
+        # Passa osservazioni mattutine al Motore 3D solo da t0 >= 10:45 (finestra AM completa, evita salti 09:00-10:30)
+        if t0 >= pd.Timestamp(f"{date_str} 10:45:00"):
+            am_cut = min(t0, pd.Timestamp(f"{date_str} 11:45:00"))
+            obs_am = obs_day[(obs_day["time_solare_dt"] >= f"{date_str} 08:00:00") & (obs_day["time_solare_dt"] <= am_cut)].copy()
+        else:
+            obs_am = pd.DataFrame()
         eng_res = run_maestrale_engine_inference(
             eng_today,
             df_obs_am=obs_am if len(obs_am) >= 4 else None,
             artifacts=eng_art,
         )
+
+        # In Regime B (crescita progressiva), ancora la riga viola al passaggio a soglia del Profilo 3D AI (0.25*tim_B + 0.75*Prof3D)
+        if "Regime A" not in str(eng_res.get("regime", "")) and t_prof3d_155 is not None:
+            h_raw = eng_res.get("ora_inizio_stimata", "-")
+            if isinstance(h_raw, str) and ":" in h_raw:
+                hh_r, mm_r = h_raw.split(":")
+                t_b = int(hh_r) + int(mm_r) / 60.0
+                t_blend = 0.25 * t_b + 0.75 * t_prof3d_155
+                hh_b = int(np.floor(t_blend))
+                mm_b = int(round((t_blend - hh_b) * 60))
+                if mm_b == 60:
+                    hh_b += 1
+                    mm_b = 0
+                eng_res["ora_inizio_stimata"] = f"{hh_b:02d}:{mm_b:02d}"
 
         if now_v5_art is not None:
             now_sum, now_df = evaluate_live_nowcaster_v5(
