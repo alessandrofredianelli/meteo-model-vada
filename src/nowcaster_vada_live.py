@@ -711,6 +711,7 @@ def evaluate_live_nowcaster_v5(
     df_engine_3d: pd.DataFrame,
     artifacts_v5: dict,
     eng_res: dict | None = None,
+    prof3d_df: pd.DataFrame | None = None,
 ):
     """
     Nowcaster Stage 2 v5 (Hybrid Short-Delta / Long Direct-Level 3D + Regime-Clock):
@@ -904,6 +905,11 @@ def evaluate_live_nowcaster_v5(
     w_obs = float(np.clip((d_obs - obs_lo) / max(obs_hi - obs_lo, 1e-6), 0.0, 1.0))
 
     nwp15_idx = nwp15.set_index("dt")
+    prof3d_15_idx = None
+    if prof3d_df is not None and not prof3d_df.empty and "ws_prof3d_kn" in prof3d_df.columns:
+        p3_tmp = prof3d_df.drop_duplicates("dt").sort_values("dt").set_index("dt")[["ws_prof3d_kn"]]
+        prof3d_15_idx = p3_tmp.resample("15min").interpolate("time", limit=4)["ws_prof3d_kn"]
+
     horizons_min = artifacts_v5["horizons_min"]
     level_horizons = set(artifacts_v5["level_horizons"])
     feat_std = artifacts_v5["feature_order_std"]
@@ -948,16 +954,13 @@ def evaluate_live_nowcaster_v5(
         )
         w_div = float(np.clip((div_3d - div_lo) / max(div_hi - div_lo, 1e-6), 0.0, 1.0))
         dt_eng_fut = float(r_fut["hour_float"] - eng_t_turn) if np.isfinite(eng_t_turn) else np.nan
-        w_rega = (
-            rega_w
-            if (
-                eng_is_regA == 1.0
-                and np.isfinite(eng_prob) and eng_prob >= rega_prob_min
-                and np.isfinite(pm_ws100_off_max) and pm_ws100_off_max >= rega_ws100_pm_min
-                and np.isfinite(dt_eng_fut) and dt_eng_fut >= rega_dt_min
-            )
-            else 0.0
+        is_rega_strong_turn = (
+            eng_is_regA == 1.0
+            and np.isfinite(eng_prob) and eng_prob >= rega_prob_min
+            and np.isfinite(pm_ws100_off_max) and pm_ws100_off_max >= rega_ws100_pm_min
+            and np.isfinite(dt_eng_fut) and dt_eng_fut >= rega_dt_min
         )
+        w_rega = rega_w if is_rega_strong_turn else 0.0
         w_3d = max(w_min, w_obs, w_div, w_rega)
 
         q_std = artifacts_v5["models_std"][h_min]
@@ -1011,6 +1014,22 @@ def evaluate_live_nowcaster_v5(
         p50 = (1.0 - w_3d) * ps50 + w_3d * p3_50
         p10 = min((1.0 - w_3d) * ps10 + w_3d * p3_10, p50)
         p90 = max((1.0 - w_3d) * ps90 + w_3d * p3_90, p50)
+
+        # Sblocco buco di rotazione Regime A su +30m / +60m verso il Profilo 3D AI
+        if (
+            h_min in (30, 60)
+            and is_rega_strong_turn
+            and prof3d_15_idx is not None
+            and t_fut in prof3d_15_idx.index
+        ):
+            p3d_fut = float(prof3d_15_idx.loc[t_fut])
+            if np.isfinite(p3d_fut) and ws_t0 < (p3d_fut - 2.0):
+                alpha_lull = 0.50 if h_min == 30 else 0.75
+                shift = alpha_lull * (p3d_fut - p50)
+                if shift > 0.0:
+                    p50 = p50 + shift
+                    p10 = min(p10 + shift, p50)
+                    p90 = max(p90 + shift, p50)
 
         knots.append({
             "dt": t_fut, "lead_min": int(h_min),

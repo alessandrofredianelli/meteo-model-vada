@@ -23,6 +23,7 @@ from src.nowcaster_vada_live import (
     load_nowcaster_v4_artifacts,
     load_nowcaster_v5_artifacts,
 )
+from src.profile_3d_live import evaluate_live_profile_3d, load_profile_3d_artifacts
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VADA_LAT = 43.35
@@ -224,6 +225,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
     per la data `date_str`, combinando Motore 3D, Nowcaster Stage 2 v3 e Detector v3.5.
     """
     corr_art = load_corrector_artifacts()
+    prof3d_art = load_profile_3d_artifacts()
     now_v5_art = load_nowcaster_v5_artifacts()
     now_v4_art = None if now_v5_art is not None else load_nowcaster_v4_artifacts()
     now_v3_art = None if (now_v5_art is not None or now_v4_art is not None) else load_nowcaster_v3_artifacts()
@@ -241,6 +243,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
         raise RuntimeError(f"Matrice 3D Open-Meteo vuota per il {date_str}.")
 
     corr_df = evaluate_live_corrector(om_win, corr_art)
+    prof3d_df = evaluate_live_profile_3d(om_win, corr_df, eng_win, prof3d_art) if prof3d_art is not None else pd.DataFrame()
 
     om_15 = om_win.set_index("time_dt")[
         [
@@ -253,6 +256,10 @@ def build_day_simulation_payload(date_str: str) -> dict:
     om_15["icon_kn"] = om_15["wind_speed_10m_italia_meteo_arpae_icon_2i"] / 1.852
     om_15["ar25_wd"] = om_15["wind_direction_10m_meteofrance_arome_france"]
     c_15 = corr_df.set_index("dt")[["ws_corr_kn"]].resample("15min").interpolate("time", limit=4).reset_index()
+    if not prof3d_df.empty:
+        p3_15 = prof3d_df.set_index("dt")[["ws_prof3d_kn"]].resample("15min").interpolate("time", limit=4).reset_index()
+    else:
+        p3_15 = pd.DataFrame(columns=["dt", "ws_prof3d_kn"])
 
     grid_times = pd.date_range(f"{date_str} 08:00:00", f"{date_str} 20:00:00", freq="15min")
     base_g = pd.DataFrame({"dt": grid_times})
@@ -270,6 +277,10 @@ def build_day_simulation_payload(date_str: str) -> dict:
 
     base_g = pd.merge(base_g, om_15[["time_dt", "ar25_kn", "icon_kn", "ar25_wd"]], left_on="dt", right_on="time_dt", how="left")
     base_g = pd.merge(base_g, c_15[["dt", "ws_corr_kn"]], on="dt", how="left")
+    if not p3_15.empty:
+        base_g = pd.merge(base_g, p3_15[["dt", "ws_prof3d_kn"]], on="dt", how="left")
+    else:
+        base_g["ws_prof3d_kn"] = base_g["ws_corr_kn"]
 
     # Detector v3.5 causal series (CUSUM at t uses only <=t)
     det_map = {}
@@ -282,7 +293,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
                     "cusum_ar": _clean_val(dr.get("cusum_AR25"), 2),
                 }
 
-    # Build compact series `s`: [t, ws, gust, wd, card, ar25, ar25_wd, icon, corr]
+    # Build compact series `s`: [t, ws, gust, wd, card, ar25, ar25_wd, icon, corr, prof3d]
     series_compact = []
     for _, r in base_g.iterrows():
         series_compact.append([
@@ -295,6 +306,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
             _clean_val(r["ar25_wd"], 0),
             _clean_val(r["icon_kn"], 1),
             _clean_val(r["ws_corr_kn"], 1),
+            _clean_val(r["ws_prof3d_kn"], 1),
         ])
 
     # Build causal frames `f` from 09:00 to 18:00 every 15 minutes
@@ -321,7 +333,9 @@ def build_day_simulation_payload(date_str: str) -> dict:
         )
 
         if now_v5_art is not None:
-            now_sum, now_df = evaluate_live_nowcaster_v5(obs_until_t0, om_win, corr_df, eng_win, now_v5_art, eng_res=eng_res)
+            now_sum, now_df = evaluate_live_nowcaster_v5(
+                obs_until_t0, om_win, corr_df, eng_win, now_v5_art, eng_res=eng_res, prof3d_df=prof3d_df
+            )
         elif now_v4_art is not None:
             now_sum, now_df = evaluate_live_nowcaster_v4(obs_until_t0, om_win, corr_df, eng_win, now_v4_art)
         else:
@@ -500,6 +514,7 @@ def render_simulator_html(day_payload: dict) -> str:
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background:var(--fg)"></span>Vento Reale (15m)</span>
           <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>AROME 10m</span>
+          <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Profilo 3D AI (08–20)</span>
           <span class="legend-item"><span class="swatch" style="background:#f97316"></span>Nowcast v5 (+5h)</span>
           <span class="legend-item"><span class="swatch" style="background:#a855f7"></span>Giro/Soglia</span>
         </div>
@@ -668,6 +683,9 @@ def render_simulator_html(day_payload: dict) -> str:
 
       // 1. AROME 10m
       plotLine(series.map(r => [r[0], r[5]]), "#3b82f6", 1.9, [5, 4]);
+
+      // 1b. Profilo Giornaliero 3D AI (08:00 -> 20:00, disponibile fin dall'inizio giornata)
+      plotLine(series.map(r => [r[0], r[9]]), "#10b981", 2.1);
 
       // 2. Vento Reale futuro post-t0 (sempre visibile)
       plotLine(series.filter(r => tToMin(r[0]) >= t0Min).map(r => [r[0], r[1]]), "rgba(156,163,175,0.65)", 2.0, [3, 3]);
