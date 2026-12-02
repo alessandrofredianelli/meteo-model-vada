@@ -38,7 +38,7 @@ GATE_PARAMS = {
     "rega_prob_min": 0.70,
     "rega_ws100_pm_min": 15.0,
     "rega_dt_min": -0.5,
-    "rega_w": 0.90,
+    "rega_w": 1.00,
 }
 
 print("[1/4] Caricamento Vada 15m, Motore 3D giornaliero e NWP (2024–2025)...", flush=True)
@@ -166,6 +166,7 @@ interp_cols = ["T_AR25", "rad_AR25", "cld_AR25"] + ENGINE_3D_ALL
 nwp15 = nwp.set_index("dt")[interp_cols].resample("15min").interpolate("time", limit=4).reset_index()
 
 df15 = pd.merge(obs15, nwp15, on="dt", how="inner").sort_values("dt").reset_index(drop=True)
+df15 = df15[df15["dt"].dt.month.between(4, 10)].copy().reset_index(drop=True)
 df15["date"] = df15["dt"].dt.strftime("%Y-%m-%d")
 df15["hour_float"] = df15["dt"].dt.hour + df15["dt"].dt.minute / 60.0
 doy15 = df15["dt"].dt.day_of_year

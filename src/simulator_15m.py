@@ -735,9 +735,11 @@ def render_simulator_html(day_payload: dict) -> str:
       if (arRow && arRow[5] !== null) {{
         const yAr = yOf(arRow[5]);
         const cus = fr[16] ?? 0;
-        const detCol = cus >= 1.5 ? "#ef4444" : (cus >= 0.75 ? "#eab308" : "#22c55e");
-        const aff = fr[17] ?? "-";
-        const detLbl = `ar.aff ${{aff}}%`;
+        const aff = fr[17];
+        const detCol = (cus >= 1.5 || (aff !== null && aff < 35))
+          ? "#ef4444"
+          : ((cus >= 0.75 || (aff !== null && aff < 55)) ? "#eab308" : "#22c55e");
+        const detLbl = `ar.aff ${{aff ?? "-"}}%`;
         ctx.save();
         ctx.fillStyle = detCol;
         ctx.beginPath(); ctx.arc(xt0, yAr, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -859,7 +861,10 @@ def render_simulator_html(day_payload: dict) -> str:
         const cls = i === curIdx ? "active-row" : "";
         const arV = arMap[f[0]] ?? "-";
         const cV = f[16] ?? 0;
-        const detCls = cV >= 1.5 ? "c-red" : (cV >= 0.75 ? "c-yellow" : "c-green");
+        const affV = f[17];
+        const detCls = (cV >= 1.5 || (affV !== null && affV < 35))
+          ? "c-red"
+          : ((cV >= 0.75 || (affV !== null && affV < 55)) ? "c-yellow" : "c-green");
         const eDot = f[8] === "VERDE" ? "🟢" : (f[8] === "GIALLO" ? "🟡" : "🔴");
         rowsHtml += `<tr class="${{cls}}">
           <td>${{f[0]}}</td>
