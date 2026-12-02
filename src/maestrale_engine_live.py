@@ -157,6 +157,18 @@ def compute_3d_engine_hourly_features(df_nwp: pd.DataFrame) -> pd.DataFrame:
     g["dP_Pull_Follonica_R6"] = g["pmsl__R0_0km_C"] - g["pmsl__R6_70km_SE"]
     g["dT_R4_E_W"] = g["t2m__R4_20km_E"] - g["t2m__R4_20km_W"]
     g["ws100_R2_NW"] = g["ws100__R2_5km_NW"]
+    # Feature 100m offshore & rimescolamento verticale (Nowcaster v4 Dual-Branch, già nei 16 punti live)
+    g["wnw100_R2_NW"] = g["ws100__R2_5km_NW"] * np.cos(np.deg2rad(g["wd100__R2_5km_NW"] - 300.0))
+    g["cross100_R2_NW"] = g["ws100__R2_5km_NW"] * np.sin(np.deg2rad(g["wd100__R2_5km_NW"] - 300.0))
+    g["ws100_R0_C"] = g["ws100__R0_0km_C"]
+    g["wnw100_R0_C"] = g["ws100__R0_0km_C"] * np.cos(np.deg2rad(g["wd100__R0_0km_C"] - 300.0))
+    g["ws100_R4_NW"] = g["ws100__R4_20km_NW"]
+    g["wnw100_R4_NW"] = g["ws100__R4_20km_NW"] * np.cos(np.deg2rad(g["wd100__R4_20km_NW"] - 300.0))
+    g["ws100_R4_W"] = g["ws100__R4_20km_W"]
+    g["ws100_offshore_max"] = np.nanmax(
+        np.column_stack([g["ws100__R2_5km_NW"], g["ws100__R4_20km_NW"], g["ws100__R4_20km_W"]]), axis=1
+    )
+    g["mix_100m"] = g["ws100_offshore_max"] * np.clip(g["ens_lapse_925_850"], 0.0, 10.0) / 6.0
     return g
 
 
