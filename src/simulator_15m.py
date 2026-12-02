@@ -18,8 +18,10 @@ from src.maestrale_engine_live import (
 from src.nowcaster_vada_live import (
     evaluate_live_nowcaster_v3,
     evaluate_live_nowcaster_v4,
+    evaluate_live_nowcaster_v5,
     load_nowcaster_v3_artifacts,
     load_nowcaster_v4_artifacts,
+    load_nowcaster_v5_artifacts,
 )
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -222,8 +224,9 @@ def build_day_simulation_payload(date_str: str) -> dict:
     per la data `date_str`, combinando Motore 3D, Nowcaster Stage 2 v3 e Detector v3.5.
     """
     corr_art = load_corrector_artifacts()
-    now_v4_art = load_nowcaster_v4_artifacts()
-    now_v3_art = None if now_v4_art is not None else load_nowcaster_v3_artifacts()
+    now_v5_art = load_nowcaster_v5_artifacts()
+    now_v4_art = None if now_v5_art is not None else load_nowcaster_v4_artifacts()
+    now_v3_art = None if (now_v5_art is not None or now_v4_art is not None) else load_nowcaster_v3_artifacts()
     v35_art = load_v35_artifacts()
     eng_art = load_maestrale_engine_artifacts()
 
@@ -317,7 +320,9 @@ def build_day_simulation_payload(date_str: str) -> dict:
             artifacts=eng_art,
         )
 
-        if now_v4_art is not None:
+        if now_v5_art is not None:
+            now_sum, now_df = evaluate_live_nowcaster_v5(obs_until_t0, om_win, corr_df, eng_win, now_v5_art, eng_res=eng_res)
+        elif now_v4_art is not None:
             now_sum, now_df = evaluate_live_nowcaster_v4(obs_until_t0, om_win, corr_df, eng_win, now_v4_art)
         else:
             now_sum, now_df = evaluate_live_nowcaster_v3(obs_until_t0, om_win, corr_df, eng_win, now_v3_art)
@@ -495,7 +500,7 @@ def render_simulator_html(day_payload: dict) -> str:
         <div class="legend">
           <span class="legend-item"><span class="swatch" style="background:var(--fg)"></span>Vento Reale (15m)</span>
           <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>AROME 10m</span>
-          <span class="legend-item"><span class="swatch" style="background:#f97316"></span>Nowcast v4 (+5h)</span>
+          <span class="legend-item"><span class="swatch" style="background:#f97316"></span>Nowcast v5 (+5h)</span>
           <span class="legend-item"><span class="swatch" style="background:#a855f7"></span>Giro/Soglia</span>
         </div>
       </div>
@@ -532,9 +537,9 @@ def render_simulator_html(day_payload: dict) -> str:
               <th>AROME</th>
               <th>ar.aff</th>
               <th>Giro/Soglia</th>
-              <th>Now v4 +1h</th>
-              <th>Now v4 +2h</th>
-              <th>Now v4 +3h</th>
+              <th>Now v5 +1h</th>
+              <th>Now v5 +2h</th>
+              <th>Now v5 +3h</th>
             </tr>
           </thead>
           <tbody id="logBody"></tbody>
