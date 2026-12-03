@@ -1,0 +1,67 @@
+name: Test MeteoNetwork Archive API
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-mnw-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Probe MeteoNetwork v3 archive & daily endpoints (tsc275, 2026-06-22)
+        env:
+          METEONETWORK_TOKEN: ${{ secrets.METEONETWORK_TOKEN }}
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          import time
+          import requests
+
+          tok = os.environ.get("METEONETWORK_TOKEN", "").strip()
+          if tok.lower().startswith("bearer "):
+              tok = tok[7:].strip()
+          if not tok:
+              raise SystemExit("METEONETWORK_TOKEN mancante nei Secrets!")
+
+          headers = {
+              "Authorization": f"Bearer {tok}",
+              "User-Agent": "MeteoModelVada/1.0 (https://github.com/alessandrofredianelli/meteo-model-vada)",
+              "Accept": "application/json",
+          }
+
+          tests = [
+              ("archive", "https://api.meteonetwork.it/v3/data-archive/tsc275", {"observation_date": "2026-06-22"}),
+              ("daily", "https://api.meteonetwork.it/v3/data-daily/tsc275", {"observation_date": "2026-06-22"}),
+          ]
+
+          for i, (label, url, params) in enumerate(tests):
+              if i > 0:
+                  time.sleep(2.0)
+              resp = requests.get(url, headers=headers, params=params, timeout=15)
+              print(f"\n=== {label.upper()} | HTTP {resp.status_code} ===")
+              body = resp.text.strip()
+              if not body:
+                  print("(empty body)")
+                  continue
+              try:
+                  data = resp.json()
+                  if isinstance(data, list):
+                      print(f"JSON list | len={len(data)}")
+                      if data:
+                          print("First item:", json.dumps(data[0], ensure_ascii=False)[:500])
+                      if len(data) > 1:
+                          print("Second item:", json.dumps(data[1], ensure_ascii=False)[:500])
+                          print("Last item:", json.dumps(data[-1], ensure_ascii=False)[:500])
+                  else:
+                      print("JSON obj:", json.dumps(data, ensure_ascii=False)[:800])
+              except Exception:
+                  print("Raw text:", body[:500])
+          EOF
