@@ -24,6 +24,7 @@ from src.nowcaster_vada_live import (
     load_nowcaster_v5_artifacts,
 )
 from src.profile_3d_live import evaluate_live_profile_3d, load_profile_3d_artifacts
+from src.wind_dir_3d_live import evaluate_live_wind_dir_3d, load_wind_dir_3d_artifacts
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VADA_LAT = 43.35
@@ -226,6 +227,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
     """
     corr_art = load_corrector_artifacts()
     prof3d_art = load_profile_3d_artifacts()
+    wd_ml_art = load_wind_dir_3d_artifacts()
     now_v5_art = load_nowcaster_v5_artifacts()
     now_v4_art = None if now_v5_art is not None else load_nowcaster_v4_artifacts()
     now_v3_art = None if (now_v5_art is not None or now_v4_art is not None) else load_nowcaster_v3_artifacts()
@@ -244,6 +246,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
 
     corr_df = evaluate_live_corrector(om_win, corr_art)
     prof3d_df = evaluate_live_profile_3d(om_win, corr_df, eng_win, prof3d_art) if prof3d_art is not None else pd.DataFrame()
+    wd_ml_df = evaluate_live_wind_dir_3d(om_win, eng_win, wd_ml_art) if wd_ml_art is not None else pd.DataFrame()
 
     om_15 = om_win.set_index("time_dt")[
         [
@@ -281,6 +284,10 @@ def build_day_simulation_payload(date_str: str) -> dict:
         base_g = pd.merge(base_g, p3_15[["dt", "ws_prof3d_kn"]], on="dt", how="left")
     else:
         base_g["ws_prof3d_kn"] = base_g["ws_corr_kn"]
+    if not wd_ml_df.empty:
+        base_g = pd.merge(base_g, wd_ml_df[["dt", "wd_ml_deg"]], on="dt", how="left")
+    else:
+        base_g["wd_ml_deg"] = base_g["ar25_wd"]
 
     # Detector v3.5 causal series (CUSUM at t uses only <=t)
     det_map = {}
@@ -293,7 +300,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
                     "cusum_ar": _clean_val(dr.get("cusum_AR25"), 2),
                 }
 
-    # Build compact series `s`: [t, ws, gust, wd, card, ar25, ar25_wd, icon, corr, prof3d]
+    # Build compact series `s`: [t, ws, gust, wd, card, ar25, ar25_wd, icon, corr, prof3d, wd_ml]
     series_compact = []
     for _, r in base_g.iterrows():
         series_compact.append([
@@ -307,6 +314,7 @@ def build_day_simulation_payload(date_str: str) -> dict:
             _clean_val(r["icon_kn"], 1),
             _clean_val(r["ws_corr_kn"], 1),
             _clean_val(r["ws_prof3d_kn"], 1),
+            _clean_val(r["wd_ml_deg"], 0),
         ])
 
     # Ora di passaggio a soglia 15.5 kn del Profilo 3D AI (per stabilizzare Regime B)
@@ -859,11 +867,11 @@ def render_simulator_html(day_payload: dict) -> str:
           const x = xOf(r[0]);
           const rMin = tToMin(r[0]);
           drawArrow(x, 14, r[3], rMin <= t0Min ? fg : "rgba(156,163,175,0.5)", 6.5);
-          let predWd = r[6];
-          let predCol = "#3b82f6";
-          if (rMin >= t0Min && cambioMin !== null && semEng === "VERDE" && rMin >= cambioMin) {{
+          let predWd = (r[10] !== null && r[10] !== undefined) ? r[10] : r[6];
+          let predCol = "#10b981";
+          if (cambioMin !== null && semEng === "VERDE" && rMin >= cambioMin) {{
             if (predWd === null || predWd < 250 || predWd > 340) {{
-              predWd = 300;
+              predWd = 305;
               predCol = "#f97316";
             }} else {{
               predCol = "#a855f7";
