@@ -1,11 +1,13 @@
 import os
 from datetime import datetime, timedelta, timezone
+from io import StringIO
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+import requests
 import streamlit as st
 
 from src.cfr_client import CFR_STATIONS, _deg_to_card
@@ -17,6 +19,12 @@ from src.meteonetwork_client import SENTINEL_STATIONS, compute_mesoscale_diagnos
 # ==============================================================================
 VADA_CSV = os.environ.get("VADA_LIVE_CSV", "data/live/vada_lamma_15m.csv")
 SENTINELS_CSV = os.environ.get("SENTINELS_LIVE_CSV", "data/live/sentinels_15m.csv")
+GITHUB_RAW_BASE = os.environ.get(
+    "GITHUB_RAW_BASE",
+    "https://raw.githubusercontent.com/alessandrofredianelli/meteo-model-vada/main",
+).rstrip("/")
+VADA_RAW_URL = f"{GITHUB_RAW_BASE}/data/live/vada_lamma_15m.csv"
+SENTINELS_RAW_URL = f"{GITHUB_RAW_BASE}/data/live/sentinels_15m.csv"
 
 # Soglie di freschezza rispetto all'ora solare corrente (Etc/GMT-1)
 ONLINE_MAX_MIN = 45       # <= 45 min (3 slot 15m): Online
@@ -115,42 +123,64 @@ def _file_mtime(path: str) -> float:
     return os.path.getmtime(path) if os.path.exists(path) else 0.0
 
 
-@st.cache_data(ttl=60, show_spinner=False)
+def _read_csv_source(raw_url: str, local_path: str, dtype: dict | None = None) -> tuple[pd.DataFrame, str]:
+    try:
+        resp = requests.get(raw_url, timeout=8)
+        if resp.status_code == 200 and resp.text.strip():
+            df = pd.read_csv(StringIO(resp.text), dtype=dtype)
+            if not df.empty:
+                return df, "GitHub Raw (main)"
+    except Exception:
+        pass
+
+    if os.path.exists(local_path):
+        df = pd.read_csv(local_path, dtype=dtype)
+        if not df.empty:
+            return df, "Locale (data/live/)"
+
+    return pd.DataFrame(), "Nessuna"
+
+
+@st.cache_data(ttl=900, show_spinner=False)
 def load_all_stations_data(
     vada_path: str,
     sentinels_path: str,
     vada_mtime: float,
     sentinels_mtime: float,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     """
-    Carica e unifica in uno schema comune i CSV live (Vada LaMMA 3950 + Sentinelle 15m).
-    Restituisce (df_unified, df_registry). Tutti i timestamp restano in Ora Solare (Etc/GMT-1).
+    Carica e unifica in uno schema comune i CSV live (Vada LaMMA 3950 + Sentinelle 15m),
+    leggendo prioritariamente da raw.githubusercontent.com (cache 15m) con fallback locale.
+    Tutti i timestamp restano in Ora Solare (Etc/GMT-1).
     """
     _ = (vada_mtime, sentinels_mtime)
     registry = build_station_registry()
     reg_by_code = registry.set_index("code").to_dict(orient="index")
 
     frames: list[pd.DataFrame] = []
+    sources_used: list[str] = []
 
-    if os.path.exists(vada_path):
-        df_v = pd.read_csv(vada_path)
-        if not df_v.empty:
-            df_v = df_v.copy()
-            df_v["code"] = VADA_STATION_ID
-            df_v["Stazione"] = reg_by_code[VADA_STATION_ID]["Stazione"]
-            df_v["source"] = "lamma"
-            df_v["gust_kmh"] = np.nan
-            df_v["gust_kn"] = np.nan
-            frames.append(df_v)
+    df_v, src_v = _read_csv_source(VADA_RAW_URL, vada_path)
+    if not df_v.empty:
+        sources_used.append(src_v)
+        df_v = df_v.copy()
+        df_v["code"] = VADA_STATION_ID
+        df_v["Stazione"] = reg_by_code[VADA_STATION_ID]["Stazione"]
+        df_v["source"] = "lamma"
+        df_v["gust_kmh"] = np.nan
+        df_v["gust_kn"] = np.nan
+        frames.append(df_v)
 
-    if os.path.exists(sentinels_path):
-        df_s = pd.read_csv(sentinels_path, dtype={"code": str})
-        if not df_s.empty:
-            frames.append(df_s.copy())
+    df_s, src_s = _read_csv_source(SENTINELS_RAW_URL, sentinels_path, dtype={"code": str})
+    if not df_s.empty:
+        sources_used.append(src_s)
+        frames.append(df_s.copy())
+
+    src_label = " + ".join(dict.fromkeys(sources_used)) if sources_used else "Nessuna"
 
     if not frames:
         empty_cols = ["time_solare_dt", "time_solare", "code", "Stazione", "source", "Rete", "Ruolo", *NUMERIC_COLS, "fetched_at"]
-        return pd.DataFrame(columns=empty_cols), registry
+        return pd.DataFrame(columns=empty_cols), registry, src_label
 
     df = pd.concat(frames, ignore_index=True)
     df["code"] = df["code"].astype(str).str.strip()
@@ -201,7 +231,7 @@ def load_all_stations_data(
         .drop_duplicates(subset=["time_solare_dt", "code"], keep="last")
         .reset_index(drop=True)
     )
-    return df, registry
+    return df, registry, src_label
 
 
 def _format_age(age_min: float | None) -> str:
@@ -415,7 +445,7 @@ def main() -> None:
     )
 
     now_sol = now_solare_naive()
-    df_all, registry = load_all_stations_data(
+    df_all, registry, src_label = load_all_stations_data(
         VADA_CSV,
         SENTINELS_CSV,
         _file_mtime(VADA_CSV),
@@ -433,7 +463,7 @@ def main() -> None:
         st.caption(
             f"Ora Solare corrente (`Etc/GMT-1`): **{now_sol.strftime('%d/%m/%Y %H:%M')}**  •  "
             f"Ultimo dato nei CSV: **{last_str}**  •  "
-            f"Modalità: **Solo CSV live (`data/live/`)**"
+            f"Sorgente CSV: **{src_label}** (cache 15m)"
         )
     with col_btn:
         if st.button("↻ Ricarica CSV", use_container_width=True):
