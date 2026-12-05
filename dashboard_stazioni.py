@@ -29,8 +29,37 @@ SENTINELS_RAW_URL = f"{GITHUB_RAW_BASE}/data/live/sentinels_15m.csv"
 # Soglie di freschezza rispetto all'ora solare corrente (Etc/GMT-1)
 ONLINE_MAX_MIN = 45       # <= 45 min (3 slot 15m): Online
 DELAY_MAX_MIN = 360       # 45 min .. 6h: Ritardo
+PIPELINE_WARN_MIN = 35    # > 35 min dall'ultimo fetch: ritardo cron GitHub Actions
+SENSOR_LAG_WARN_MIN = 60  # Gap tra ultimo fetch e ultimo slot stazione > 60 min: stazione ferma/lenta
 
-# Coordinate stazioni agganciate (WGS84) per mappa e ordinamento
+# Sensori attesi per rete (per distinguere sensori non previsti da sensori rotti/mancanti)
+EXPECTED_SENSORS_BY_SOURCE: dict[str, list[tuple[str, str]]] = {
+    "lamma": [
+        ("ws_kn", "Vento"),
+        ("wd_deg", "Dir"),
+        ("temp_c", "Temp"),
+        ("rh_pct", "UR"),
+        ("press_hpa", "Press"),
+        ("rad_wm2", "Rad"),
+    ],
+    "cfr": [
+        ("ws_kn", "Vento"),
+        ("gust_kn", "Raffica"),
+        ("wd_deg", "Dir"),
+        ("temp_c", "Temp"),
+        ("rh_pct", "UR"),
+    ],
+    "meteonetwork": [
+        ("ws_kn", "Vento"),
+        ("gust_kn", "Raffica"),
+        ("wd_deg", "Dir"),
+        ("temp_c", "Temp"),
+        ("rh_pct", "UR"),
+        ("press_hpa", "Press"),
+    ],
+}
+
+# Coordinate stazioni agganciate (WGS84) per mappa
 STATION_COORDS: dict[str, tuple[float, float]] = {
     VADA_STATION_ID: (43.350, 10.450),     # Vada (LaMMA 3950)
     SESTO_STATION_ID: (43.818, 11.201),    # Sesto Fiorentino (LaMMA 2395)
@@ -50,12 +79,6 @@ SOURCE_LABELS = {
     "meteonetwork": "MeteoNetwork",
 }
 
-SOURCE_COLORS = {
-    "LaMMA": "#1f77b4",
-    "CFR Toscana": "#2ca02c",
-    "MeteoNetwork": "#ff7f0e",
-}
-
 NUMERIC_COLS = [
     "ws_kmh",
     "ws_kn",
@@ -72,6 +95,13 @@ NUMERIC_COLS = [
 def now_solare_naive() -> datetime:
     """Restituisce l'ora solare italiana corrente (Etc/GMT-1 = UTC+1, mai CEST)."""
     return (datetime.now(timezone.utc) + timedelta(hours=1)).replace(tzinfo=None)
+
+
+def _parse_fetched_at_solare(series: pd.Series) -> pd.Series:
+    """Converte `fetched_at` (stringa UTC nei CSV) in Ora Solare naive (Etc/GMT-1)."""
+    clean = series.astype(str).str.replace(" UTC", "", regex=False).str.strip()
+    dt_utc = pd.to_datetime(clean, errors="coerce")
+    return dt_utc + timedelta(hours=1)
 
 
 def build_station_registry() -> pd.DataFrame:
@@ -179,26 +209,36 @@ def load_all_stations_data(
     src_label = " + ".join(dict.fromkeys(sources_used)) if sources_used else "Nessuna"
 
     if not frames:
-        empty_cols = ["time_solare_dt", "time_solare", "code", "Stazione", "source", "Rete", "Ruolo", *NUMERIC_COLS, "fetched_at"]
+        empty_cols = [
+            "time_solare_dt",
+            "time_solare",
+            "fetched_solare_dt",
+            "code",
+            "Stazione",
+            "source",
+            "Rete",
+            "Ruolo",
+            *NUMERIC_COLS,
+            "fetched_at",
+        ]
         return pd.DataFrame(columns=empty_cols), registry, src_label
 
     df = pd.concat(frames, ignore_index=True)
     df["code"] = df["code"].astype(str).str.strip()
     df["time_solare_dt"] = pd.to_datetime(df["time_solare"], errors="coerce")
     df = df.dropna(subset=["time_solare_dt"]).copy()
+    df["fetched_solare_dt"] = _parse_fetched_at_solare(df["fetched_at"]) if "fetched_at" in df.columns else pd.NaT
 
     for col in NUMERIC_COLS:
         if col not in df.columns:
             df[col] = np.nan
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
-    # Calcola eventuali colonne derivate mancanti (km/h <-> kn)
     mask_kn = df["ws_kn"].isna() & df["ws_kmh"].notna()
     df.loc[mask_kn, "ws_kn"] = (df.loc[mask_kn, "ws_kmh"] / 1.852).round(2)
     mask_gkn = df["gust_kn"].isna() & df["gust_kmh"].notna()
     df.loc[mask_gkn, "gust_kn"] = (df.loc[mask_gkn, "gust_kmh"] / 1.852).round(2)
 
-    # Aggiunge eventuali stazioni presenti nel CSV ma non ancora nell'anagrafica statica
     known_codes = set(registry["code"])
     extra_codes = [c for c in df["code"].unique() if c not in known_codes]
     if extra_codes:
@@ -250,35 +290,49 @@ def _format_age(age_min: float | None) -> str:
     return f"{days}g {rem_h}h"
 
 
-def _status_badge(age_min: float | None) -> str:
+def _status_badge_and_rank(age_min: float | None) -> tuple[str, int]:
     if age_min is None or pd.isna(age_min):
-        return "⚪ Assente"
-    if age_min <= ONLINE_MAX_MIN:
-        return "🟢 Online"
-    if age_min <= DELAY_MAX_MIN:
-        return "🟡 Ritardo"
-    return "🔴 Stale"
+        return "⚪ Assente", 0
+    if age_min > DELAY_MAX_MIN:
+        return "🔴 Stale", 1
+    if age_min > ONLINE_MAX_MIN:
+        return "🟡 Ritardo", 2
+    return "🟢 Online", 3
 
 
 def build_latest_snapshot(df: pd.DataFrame, registry: pd.DataFrame, now_sol: datetime) -> pd.DataFrame:
-    """Costruisce la tabella dello stato più recente per tutte le stazioni in anagrafica."""
+    """Costruisce stato acquisizione + ultima lettura meteo per tutte le stazioni in anagrafica."""
+    cutoff_24h = now_sol - timedelta(hours=24)
     rows = []
+
     for _, meta in registry.iterrows():
         code = meta["code"]
+        src = meta["source"]
+        expected = EXPECTED_SENSORS_BY_SOURCE.get(src, [("ws_kn", "Vento"), ("temp_c", "Temp")])
         sub = df[df["code"] == code]
+
         if sub.empty:
             rows.append(
                 {
-                    "Stato": _status_badge(None),
+                    "Stato": "⚪ Assente",
+                    "severity_rank": 0,
                     "Rete": meta["Rete"],
+                    "source": src,
                     "code": code,
                     "Stazione": meta["Stazione"],
                     "Ruolo": meta["Ruolo"],
                     "lat": meta["lat"],
                     "lon": meta["lon"],
-                    "Ultimo Slot": None,
+                    "Ultimo Slot": pd.NaT,
+                    "Ultimo Fetch": pd.NaT,
                     "age_min": np.nan,
-                    "Età": "—",
+                    "Ritardo": "Nessun dato",
+                    "fetch_gap_min": np.nan,
+                    "Gap Fetch→Dato": "—",
+                    "slot_24h": 0,
+                    "righe_csv": 0,
+                    "Sensori OK": f"0/{len(expected)}",
+                    "Mancanti": ", ".join(lbl for _, lbl in expected),
                     "ws_kn": np.nan,
                     "ws_kmh": np.nan,
                     "gust_kn": np.nan,
@@ -289,27 +343,42 @@ def build_latest_snapshot(df: pd.DataFrame, registry: pd.DataFrame, now_sol: dat
                     "rh_pct": np.nan,
                     "press_hpa": np.nan,
                     "rad_wm2": np.nan,
-                    "righe_csv": 0,
-                    "fetched_at": "—",
                 }
             )
             continue
 
         last = sub.iloc[-1]
         ts = last["time_solare_dt"]
+        fetched_ts = last.get("fetched_solare_dt", pd.NaT)
         age_min = (now_sol - ts).total_seconds() / 60.0
+        fetch_gap_min = (fetched_ts - ts).total_seconds() / 60.0 if pd.notna(fetched_ts) else np.nan
+        badge, sev_rank = _status_badge_and_rank(age_min)
+
+        slot_24h = int((sub["time_solare_dt"] >= cutoff_24h).sum())
+        missing_lbls = [lbl for col, lbl in expected if pd.isna(last.get(col))]
+        ok_count = len(expected) - len(missing_lbls)
+
         rows.append(
             {
-                "Stato": _status_badge(age_min),
+                "Stato": badge,
+                "severity_rank": sev_rank,
                 "Rete": meta["Rete"],
+                "source": src,
                 "code": code,
                 "Stazione": meta["Stazione"],
                 "Ruolo": meta["Ruolo"],
                 "lat": meta["lat"],
                 "lon": meta["lon"],
                 "Ultimo Slot": ts,
+                "Ultimo Fetch": fetched_ts,
                 "age_min": age_min,
-                "Età": _format_age(age_min),
+                "Ritardo": _format_age(age_min),
+                "fetch_gap_min": fetch_gap_min,
+                "Gap Fetch→Dato": _format_age(fetch_gap_min) if pd.notna(fetch_gap_min) else "—",
+                "slot_24h": slot_24h,
+                "righe_csv": int(len(sub)),
+                "Sensori OK": f"{ok_count}/{len(expected)}",
+                "Mancanti": ", ".join(missing_lbls) if missing_lbls else "—",
                 "ws_kn": last["ws_kn"],
                 "ws_kmh": last["ws_kmh"],
                 "gust_kn": last["gust_kn"],
@@ -320,15 +389,66 @@ def build_latest_snapshot(df: pd.DataFrame, registry: pd.DataFrame, now_sol: dat
                 "rh_pct": last["rh_pct"],
                 "press_hpa": last["press_hpa"],
                 "rad_wm2": last["rad_wm2"],
-                "righe_csv": int(len(sub)),
-                "fetched_at": str(last.get("fetched_at", "—")),
             }
         )
-    return pd.DataFrame(rows)
+
+    out = pd.DataFrame(rows)
+    return out.sort_values(["severity_rank", "Rete", "Stazione"]).reset_index(drop=True)
+
+
+def render_acquisition_alerts(snapshot_all: pd.DataFrame, df_all: pd.DataFrame, now_sol: datetime) -> tuple[datetime | None, float | None]:
+    """Mostra una diagnosi immediata e leggibile dei problemi di acquisizione."""
+    last_fetch = df_all["fetched_solare_dt"].max() if not df_all.empty else pd.NaT
+    pipeline_age_min = (now_sol - last_fetch).total_seconds() / 60.0 if pd.notna(last_fetch) else None
+
+    issues: list[str] = []
+
+    if pipeline_age_min is None:
+        issues.append("**Pipeline CSV**: nessun timestamp di fetch disponibile.")
+    elif pipeline_age_min > DELAY_MAX_MIN:
+        issues.append(
+            f"**Pipeline GitHub Actions ferma da {_format_age(pipeline_age_min)}** "
+            f"(ultimo fetch: `{last_fetch.strftime('%d/%m %H:%M')}` ora solare) — il cron `schedule` è stato ritardato da GitHub."
+        )
+    elif pipeline_age_min > PIPELINE_WARN_MIN:
+        issues.append(
+            f"**Pipeline GitHub Actions in ritardo di {_format_age(pipeline_age_min)}** "
+            f"(ultimo fetch: `{last_fetch.strftime('%d/%m %H:%M')}` ora solare)."
+        )
+
+    absent = snapshot_all[snapshot_all["Stato"] == "⚪ Assente"]
+    if not absent.empty:
+        names = ", ".join(f"{r['Stazione']} (`{r['code']}`, {r['Rete']})" for _, r in absent.iterrows())
+        issues.append(f"**Stazioni senza alcun dato nel CSV ({len(absent)})**: {names}.")
+
+    # Stazioni che erano già in ritardo rispetto all'ultimo fetch eseguito
+    lagging = snapshot_all[
+        snapshot_all["fetch_gap_min"].notna() & (snapshot_all["fetch_gap_min"] > SENSOR_LAG_WARN_MIN)
+    ]
+    if not lagging.empty:
+        names = ", ".join(f"{r['Stazione']} (gap {_format_age(r['fetch_gap_min'])})" for _, r in lagging.iterrows())
+        issues.append(f"**Stazioni ferme/in ritardo già al momento del fetch**: {names}.")
+
+    # Sensori attesi mancanti nell'ultima lettura
+    missing_sens = snapshot_all[(snapshot_all["righe_csv"] > 0) & (snapshot_all["Mancanti"] != "—")]
+    if not missing_sens.empty:
+        names = ", ".join(f"{r['Stazione']} ({r['Mancanti']})" for _, r in missing_sens.iterrows())
+        issues.append(f"**Sensori attesi mancanti nell'ultimo slot**: {names}.")
+
+    if not issues:
+        st.success(
+            f"Acquisizione regolare: tutte le {len(snapshot_all)} stazioni sono online e sincronizzate "
+            f"(ultimo fetch `{last_fetch.strftime('%d/%m %H:%M')}` ora solare)."
+        )
+    else:
+        severity_fn = st.error if (not absent.empty or (pipeline_age_min or 0) > DELAY_MAX_MIN) else st.warning
+        severity_fn("**Problemi rilevati sull'acquisizione dati:**\n" + "\n".join(f"- {it}" for it in issues))
+
+    return (last_fetch if pd.notna(last_fetch) else None), pipeline_age_min
 
 
 def render_station_map(snapshot: pd.DataFrame, wind_col: str, wind_unit: str) -> go.Figure:
-    """Mappa interattiva OpenStreetMap di tutte le stazioni agganciate."""
+    """Mappa interattiva OpenStreetMap dell'area Vada-Cecina-Valdera-Capraia."""
     map_df = snapshot.dropna(subset=["lat", "lon"]).copy()
     map_df["vento_plot"] = map_df[wind_col].fillna(0.0)
     map_df["marker_size"] = np.clip(map_df["vento_plot"] * 1.1 + 11.0, 11.0, 30.0)
@@ -350,9 +470,9 @@ def render_station_map(snapshot: pd.DataFrame, wind_col: str, wind_unit: str) ->
         range_color=[0, 25 if wind_unit == "kn" else 46],
         hover_name="Stazione",
         custom_data=["Rete", "code", "Ruolo", "Stato", "ultimo_str", "vento_str", "raffica_str", "wd_card", "temp_str"],
-        zoom=8.0,
-        center={"lat": 43.45, "lon": 10.55},
-        height=440,
+        zoom=8.1,
+        center={"lat": 43.43, "lon": 10.52},
+        height=420,
     )
 
     if hasattr(px, "scatter_map"):
@@ -428,17 +548,17 @@ def render_wind_rose(df_st: pd.DataFrame, station_name: str, wind_col: str, wind
 
 def main() -> None:
     st.set_page_config(
-        page_title="Dashboard Stazioni Meteo Vada — Rete Completa",
+        page_title="Dashboard Stazioni Meteo Vada — Acquisizione & Area",
         page_icon="🌬️",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="collapsed",
     )
 
     st.markdown(
         """
         <style>
-          .block-container { padding-top: 1.1rem; padding-bottom: 1.2rem; }
-          div[data-testid="stMetricValue"] { font-size: 1.55rem; }
+          .block-container { padding-top: 1.0rem; padding-bottom: 1.2rem; }
+          div[data-testid="stMetricValue"] { font-size: 1.45rem; }
         </style>
         """,
         unsafe_allow_html=True,
@@ -457,13 +577,13 @@ def main() -> None:
     # ==========================================================================
     col_hdr, col_btn = st.columns([4.5, 1.0], vertical_alignment="bottom")
     with col_hdr:
-        st.title("Dashboard Stazioni Meteo — Rete Vada")
+        st.title("Monitoraggio Stazioni Meteo — Rete Vada")
         last_global = df_all["time_solare_dt"].max() if not df_all.empty else None
         last_str = last_global.strftime("%d/%m/%Y %H:%M") if pd.notna(last_global) else "N/D"
         st.caption(
-            f"Ora Solare corrente (`Etc/GMT-1`): **{now_sol.strftime('%d/%m/%Y %H:%M')}**  •  "
+            f"Ora Solare (`Etc/GMT-1`): **{now_sol.strftime('%d/%m/%Y %H:%M')}**  •  "
             f"Ultimo dato nei CSV: **{last_str}**  •  "
-            f"Sorgente CSV: **{src_label}** (cache 15m)"
+            f"Sorgente: **{src_label}** (cache 15m)"
         )
     with col_btn:
         if st.button("↻ Ricarica CSV", use_container_width=True):
@@ -506,15 +626,14 @@ def main() -> None:
         with st.expander("Soglie & Assunzioni", expanded=False):
             st.markdown(
                 f"""
-                - **Fuso orario**: sempre Ora Solare Italiana (`Etc/GMT-1`, mai UTC/CEST).
+                - **Fuso orario**: sempre Ora Solare Italiana (`Etc/GMT-1`).
                 - **Stato stazione** (rispetto all'ora solare corrente):
-                  - 🟢 **Online**: età ≤ `{ONLINE_MAX_MIN} min`
+                  - 🟢 **Online**: ≤ `{ONLINE_MAX_MIN} min`
                   - 🟡 **Ritardo**: `{ONLINE_MAX_MIN} min` – `{DELAY_MAX_MIN // 60}h`
                   - 🔴 **Stale**: > `{DELAY_MAX_MIN // 60}h`
-                  - ⚪ **Assente**: nessuna riga nel CSV
-                - **Sorgenti CSV**:
-                  - `{VADA_CSV}`
-                  - `{SENTINELS_CSV}`
+                  - ⚪ **Assente**: 0 righe nel CSV
+                - **Ritardo pipeline**: avviso se ultimo `fetched_at` > `{PIPELINE_WARN_MIN} min`.
+                - **Gap Fetch→Dato**: ritardo della stazione già al momento del fetch (> `{SENSOR_LAG_WARN_MIN} min`).
                 """
             )
 
@@ -522,11 +641,94 @@ def main() -> None:
         st.warning("Nessun dato trovato nei CSV `data/live/vada_lamma_15m.csv` e `data/live/sentinels_15m.csv`.")
         return
 
-    # Snapshot completo (tutte le 10 stazioni) + filtrato per rete/stazione
     snapshot_all = build_latest_snapshot(df_all, registry, now_sol)
     snapshot = snapshot_all[snapshot_all["Stazione"].isin(sel_stations)].copy()
 
-    # Finestra temporale ancorata all'ultimo dato presente
+    # ==========================================================================
+    # SEZIONE 1 (PRIORITARIA): STATO ACQUISIZIONE DATI & SALUTE PIPELINE
+    # ==========================================================================
+    st.subheader("1. Stato Acquisizione Dati & Salute Stazioni")
+    last_fetch, pipeline_age_min = render_acquisition_alerts(snapshot_all, df_all, now_sol)
+
+    n_total = len(snapshot_all)
+    n_online = int((snapshot_all["Stato"] == "🟢 Online").sum())
+    n_delay = int((snapshot_all["Stato"] == "🟡 Ritardo").sum())
+    n_stale = int((snapshot_all["Stato"] == "🔴 Stale").sum())
+    n_absent = int((snapshot_all["Stato"] == "⚪ Assente").sum())
+    cov_24h_pct = round(snapshot_all["slot_24h"].mean() * 100.0 / 96.0, 0)
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric(
+        "Ultimo Fetch Pipeline",
+        last_fetch.strftime("%d/%m %H:%M") if last_fetch else "N/D",
+        f"{_format_age(pipeline_age_min)} fa" if pipeline_age_min is not None else "—",
+    )
+    k2.metric(
+        "Stazioni Online (≤45m)",
+        f"{n_online} / {n_total}",
+        f"{n_delay} ritardo • {n_stale} stale • {n_absent} assenti",
+    )
+    k3.metric(
+        "Stazioni con Problemi",
+        f"{n_absent + n_stale} / {n_total}",
+        "⚪ Assenti o 🔴 >6h" if (n_absent + n_stale) > 0 else "Tutte attive",
+    )
+    k4.metric(
+        "Copertura Media 24h",
+        f"{cov_24h_pct:.0f}%",
+        f"{snapshot_all['slot_24h'].mean():.1f} / 96 slot attesi",
+    )
+
+    acq_tbl = pd.DataFrame(
+        {
+            "Stato": snapshot["Stato"],
+            "Stazione": snapshot["Stazione"],
+            "Rete": snapshot["Rete"],
+            "Ultimo Dato (Solare)": snapshot["Ultimo Slot"].map(
+                lambda x: x.strftime("%d/%m %H:%M") if pd.notna(x) else "—"
+            ),
+            "Ritardo": snapshot["Ritardo"],
+            "Ultimo Fetch (Solare)": snapshot["Ultimo Fetch"].map(
+                lambda x: x.strftime("%d/%m %H:%M") if pd.notna(x) else "—"
+            ),
+            "Gap Fetch→Dato": snapshot["Gap Fetch→Dato"],
+            "Slot 24h / 96": snapshot["slot_24h"].map(lambda n: f"{n}/96"),
+            "Righe CSV": snapshot["righe_csv"],
+            "Sensori OK": snapshot["Sensori OK"],
+            "Mancanti (attesi)": snapshot["Mancanti"],
+        }
+    )
+    st.dataframe(acq_tbl, use_container_width=True, hide_index=True, height=388)
+
+    with st.expander("Copertura Giornaliera CSV (slot/96 per stazione e giorno)", expanded=False):
+        df_cov = df_all.copy()
+        df_cov["giorno"] = df_cov["time_solare_dt"].dt.strftime("%Y-%m-%d")
+        piv = df_cov.pivot_table(index="Stazione", columns="giorno", values="time_solare_dt", aggfunc="count", fill_value=0)
+        for st_name in registry["Stazione"]:
+            if st_name not in piv.index:
+                piv.loc[st_name] = 0
+        piv = piv.reindex(registry["Stazione"])
+        fig_cov = px.imshow(
+            piv,
+            text_auto=True,
+            aspect="auto",
+            color_continuous_scale="YlGnBu",
+            zmin=0,
+            zmax=96,
+            labels=dict(x="Giorno (Ora Solare)", y="Stazione", color="Slot / 96"),
+            height=340,
+        )
+        fig_cov.update_layout(margin=dict(l=10, r=10, t=10, b=10))
+        st.plotly_chart(fig_cov, use_container_width=True)
+
+    st.divider()
+
+    # ==========================================================================
+    # SEZIONE 2: CONDIZIONE METEO SULL'AREA A COLPO D'OCCHIO
+    # ==========================================================================
+    st.subheader("2. Condizione Meteo sull'Area a Colpo d'Occhio")
+
+    # Finestra temporale per grafici
     max_dt = df_all["time_solare_dt"].max()
     window_map = {
         "Ultime 6h": timedelta(hours=6),
@@ -541,13 +743,7 @@ def main() -> None:
     else:
         df_win = df_all[df_all["Stazione"].isin(sel_stations)].copy()
 
-    # ==========================================================================
-    # KPI RIEPILOGATIVI + DIAGNOSTICA MESOSCALA
-    # ==========================================================================
-    n_with_data = int((snapshot_all["righe_csv"] > 0).sum())
-    n_total = len(snapshot_all)
-    n_online = int((snapshot_all["Stato"] == "🟢 Online").sum())
-
+    # KPI Meteo Area sull'ultima fotografia disponibile
     vada_row = snapshot_all[snapshot_all["code"] == VADA_STATION_ID].iloc[0]
     vada_ws = vada_row[wind_col]
     vada_ws_str = f"{vada_ws:.1f} {wind_unit} ({vada_row['wd_card']})" if pd.notna(vada_ws) else "N/D"
@@ -555,13 +751,32 @@ def main() -> None:
 
     valid_ws = snapshot_all.dropna(subset=[wind_col])
     if not valid_ws.empty:
+        med_ws = valid_ws[wind_col].median()
+        min_ws, max_ws = valid_ws[wind_col].min(), valid_ws[wind_col].max()
         top_row = valid_ws.loc[valid_ws[wind_col].idxmax()]
-        peak_str = f"{top_row[wind_col]:.1f} {wind_unit}"
-        peak_delta = f"{top_row['Stazione']} ({top_row['wd_card']})"
+        dom_dir = valid_ws["wd_card"].mode().iloc[0] if not valid_ws["wd_card"].dropna().empty else "N/D"
+        area_wind_str = f"{med_ws:.1f} {wind_unit} ({dom_dir})"
+        area_wind_range = f"Range {min_ws:.1f}–{max_ws:.1f} {wind_unit} (picco {top_row['Stazione']})"
     else:
-        peak_str, peak_delta = "N/D", "—"
+        area_wind_str, area_wind_range = "N/D", "—"
 
-    # Diagnostica mesoscala dalle sentinelle MNW (solo se letture sincronizzate entro 90 min)
+    valid_gust = snapshot_all.dropna(subset=[gust_col])
+    if not valid_gust.empty:
+        g_row = valid_gust.loc[valid_gust[gust_col].idxmax()]
+        gust_str = f"{g_row[gust_col]:.1f} {wind_unit}"
+        gust_delta = f"{g_row['Stazione']} ({g_row['wd_card']})"
+    else:
+        gust_str, gust_delta = "N/D", "—"
+
+    valid_t = snapshot_all.dropna(subset=["temp_c"])
+    if not valid_t.empty:
+        t_min_r = valid_t.loc[valid_t["temp_c"].idxmin()]
+        t_max_r = valid_t.loc[valid_t["temp_c"].idxmax()]
+        temp_str = f"{t_min_r['temp_c']:.1f} – {t_max_r['temp_c']:.1f} °C"
+        temp_delta = f"Min {t_min_r['Stazione']} • Max {t_max_r['Stazione']}"
+    else:
+        temp_str, temp_delta = "N/D", "—"
+
     mnw_latest = snapshot_all[(snapshot_all["Rete"] == "MeteoNetwork") & snapshot_all["Ultimo Slot"].notna()].copy()
     if not mnw_latest.empty:
         mnw_max_ts = mnw_latest["Ultimo Slot"].max()
@@ -571,84 +786,68 @@ def main() -> None:
     else:
         meso = {}
 
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Stazioni con dati", f"{n_with_data} / {n_total}", f"{n_online} online (≤{ONLINE_MAX_MIN}m)")
-    c2.metric("Vada (3950)", vada_ws_str, f"Slot {vada_ts_str}")
-    c3.metric("Picco Vento Rete", peak_str, peak_delta)
-    if "delta_t_c" in meso:
-        c4.metric(f"ΔT ({meso['delta_t_ref']})", f"{meso['delta_t_c']:+.1f} °C", meso["delta_t_regime"])
-    else:
-        c4.metric("ΔT Terra-Mare", "N/D", "MNW non sincronizzate (≤90m)")
+    m1, m2, m3, m4, m5 = st.columns(5)
+    m1.metric("Vada (3950)", vada_ws_str, f"Slot {vada_ts_str}")
+    m2.metric("Vento Mediano Area", area_wind_str, area_wind_range)
+    m3.metric("Raffica Max Area", gust_str, gust_delta)
+    m4.metric("Temperatura Area", temp_str, temp_delta)
     if "delta_p_hpa" in meso:
-        c5.metric(f"ΔP ({meso['delta_p_ref']})", f"{meso['delta_p_hpa']:+.1f} hPa", meso["delta_p_regime"])
+        m5.metric(f"ΔP ({meso['delta_p_ref']})", f"{meso['delta_p_hpa']:+.1f} hPa", meso["delta_p_regime"])
+    elif "delta_t_c" in meso:
+        m5.metric(f"ΔT ({meso['delta_t_ref']})", f"{meso['delta_t_c']:+.1f} °C", meso["delta_t_regime"])
     else:
-        c5.metric("ΔP Interno-Costa", "N/D", "MNW non sincronizzate (≤90m)")
+        m5.metric("Gradienti Mesoscala", "N/D", "MNW non sincronizzate (≤90m)")
 
-    st.divider()
+    col_map, col_meteo_tbl = st.columns([1.1, 1.35], gap="medium")
 
-    # ==========================================================================
-    # SEZIONE 1: TABELLA STATO ATTUALE + MAPPA
-    # ==========================================================================
-    col_tbl, col_map = st.columns([1.45, 1.0], gap="medium")
+    with col_map:
+        st.plotly_chart(
+            render_station_map(snapshot, wind_col, wind_unit),
+            use_container_width=True,
+        )
 
-    with col_tbl:
-        st.subheader("Stato Ultima Rilevazione (Tutte le Stazioni)")
-        disp = pd.DataFrame(
+    with col_meteo_tbl:
+        meteo_disp = snapshot[snapshot["righe_csv"] > 0].copy()
+        meteo_disp = meteo_disp.sort_values(wind_col, ascending=False, na_position="last")
+        meteo_tbl = pd.DataFrame(
             {
-                "Stato": snapshot["Stato"],
-                "Rete": snapshot["Rete"],
-                "Codice": snapshot["code"],
-                "Stazione": snapshot["Stazione"],
-                "Ultimo Slot": snapshot["Ultimo Slot"].map(
-                    lambda x: x.strftime("%d/%m %H:%M") if pd.notna(x) else "—"
-                ),
-                "Età": snapshot["Età"],
-                f"Vento ({wind_unit})": snapshot[wind_col].round(1),
-                f"Raffica ({wind_unit})": snapshot[gust_col].round(1),
-                "Dir": snapshot.apply(
+                "Stato": meteo_disp["Stato"],
+                "Stazione": meteo_disp["Stazione"],
+                "Slot": meteo_disp["Ultimo Slot"].map(lambda x: x.strftime("%d/%m %H:%M") if pd.notna(x) else "—"),
+                f"Vento ({wind_unit})": meteo_disp[wind_col].round(1),
+                f"Raffica ({wind_unit})": meteo_disp[gust_col].round(1),
+                "Dir": meteo_disp.apply(
                     lambda r: f"{r['wd_card']} ({int(round(r['wd_deg']))}°)" if pd.notna(r["wd_deg"]) else "N/D",
                     axis=1,
                 ),
-                "Temp (°C)": snapshot["temp_c"].round(1),
-                "UR (%)": snapshot["rh_pct"].round(0),
-                "Press (hPa)": snapshot["press_hpa"].round(1),
-                "Rad (W/m²)": snapshot["rad_wm2"].round(0),
-                "Righe": snapshot["righe_csv"],
+                "Temp (°C)": meteo_disp["temp_c"].round(1),
+                "UR (%)": meteo_disp["rh_pct"].round(0),
+                "Press (hPa)": meteo_disp["press_hpa"].round(1),
             }
         )
         st.dataframe(
-            disp,
+            meteo_tbl,
             use_container_width=True,
             hide_index=True,
-            height=440,
+            height=420,
             column_config={
                 f"Vento ({wind_unit})": st.column_config.NumberColumn(format="%.1f"),
                 f"Raffica ({wind_unit})": st.column_config.NumberColumn(format="%.1f"),
                 "Temp (°C)": st.column_config.NumberColumn(format="%.1f"),
                 "UR (%)": st.column_config.NumberColumn(format="%.0f"),
                 "Press (hPa)": st.column_config.NumberColumn(format="%.1f"),
-                "Rad (W/m²)": st.column_config.NumberColumn(format="%.0f"),
             },
         )
 
-    with col_map:
-        st.subheader("Mappa Stazioni Agganciate")
-        st.plotly_chart(
-            render_station_map(snapshot, wind_col, wind_unit),
-            use_container_width=True,
-        )
-
-    st.divider()
-
     # ==========================================================================
-    # SEZIONE 2: GRAFICI MULTI-STAZIONE (TAB)
+    # SEZIONE 3: ANDAMENTO TEMPORALE & DETTAGLIO STAZIONE
     # ==========================================================================
-    tab_wind, tab_dir, tab_meteo, tab_health = st.tabs(
+    tab_wind, tab_dir, tab_meteo, tab_det = st.tabs(
         [
-            "🌬️ Vento & Raffiche",
-            "🧭 Direzione & Rosa dei Venti",
-            "🌡️ Temp / UR / Pressione / Radiazione",
-            "🩺 Copertura & Qualità CSV",
+            "🌬️ Andamento Vento",
+            "🧭 Direzione & Rosa",
+            "🌡️ Temp / UR / Press / Rad",
+            "🔍 Dettaglio Stazione & CSV",
         ]
     )
 
@@ -669,7 +868,7 @@ def main() -> None:
                         y=sub[wind_col],
                         mode="lines+markers" if len(sub) <= 30 else "lines",
                         name=st_name,
-                        line=dict(width=3.2 if is_vada else 1.9, color=color),
+                        line=dict(width=3.2 if is_vada else 1.8, color=color),
                         marker=dict(size=6 if is_vada else 4),
                         hovertemplate=f"<b>{st_name}</b><br>%{{x|%d/%m %H:%M}}<br>Vento: %{{y:.1f}} {wind_unit}<extra></extra>",
                     )
@@ -698,7 +897,7 @@ def main() -> None:
                     annotation_position="top left",
                 )
             fig_w.update_layout(
-                height=430,
+                height=400,
                 hovermode="x unified",
                 xaxis_title="Ora Solare (Etc/GMT-1)",
                 yaxis_title=f"Velocità vento ({wind_unit})",
@@ -747,217 +946,100 @@ def main() -> None:
                 st.info("Seleziona almeno una stazione con dati.")
 
     with tab_meteo:
-        m1, m2 = st.columns(2)
-        with m1:
+        t1, t2 = st.columns(2)
+        with t1:
             df_t = df_win.dropna(subset=["temp_c"])
             if not df_t.empty:
-                fig_t = px.line(
-                    df_t,
-                    x="time_solare_dt",
-                    y="temp_c",
-                    color="Stazione",
-                    title="Temperatura (°C)",
-                    height=320,
-                )
-                fig_t.update_layout(
-                    xaxis_title="Ora Solare (Etc/GMT-1)",
-                    yaxis_title="°C",
-                    hovermode="x unified",
-                    margin=dict(l=10, r=10, t=35, b=10),
-                )
+                fig_t = px.line(df_t, x="time_solare_dt", y="temp_c", color="Stazione", title="Temperatura (°C)", height=310)
+                fig_t.update_layout(xaxis_title="Ora Solare (Etc/GMT-1)", yaxis_title="°C", hovermode="x unified", margin=dict(l=10, r=10, t=35, b=10))
                 st.plotly_chart(fig_t, use_container_width=True)
             else:
                 st.info("Nessun dato temperatura nella finestra.")
 
             df_p = df_win.dropna(subset=["press_hpa"])
             if not df_p.empty:
-                fig_p = px.line(
-                    df_p,
-                    x="time_solare_dt",
-                    y="press_hpa",
-                    color="Stazione",
-                    title="Pressione Atmosferica (hPa)",
-                    height=320,
-                )
-                fig_p.update_layout(
-                    xaxis_title="Ora Solare (Etc/GMT-1)",
-                    yaxis_title="hPa",
-                    hovermode="x unified",
-                    margin=dict(l=10, r=10, t=35, b=10),
-                )
+                fig_p = px.line(df_p, x="time_solare_dt", y="press_hpa", color="Stazione", title="Pressione Atmosferica (hPa)", height=310)
+                fig_p.update_layout(xaxis_title="Ora Solare (Etc/GMT-1)", yaxis_title="hPa", hovermode="x unified", margin=dict(l=10, r=10, t=35, b=10))
                 st.plotly_chart(fig_p, use_container_width=True)
             else:
                 st.info("Nessun dato pressione nella finestra.")
 
-        with m2:
+        with t2:
             df_rh = df_win.dropna(subset=["rh_pct"])
             if not df_rh.empty:
-                fig_rh = px.line(
-                    df_rh,
-                    x="time_solare_dt",
-                    y="rh_pct",
-                    color="Stazione",
-                    title="Umidità Relativa (%)",
-                    height=320,
-                )
-                fig_rh.update_layout(
-                    xaxis_title="Ora Solare (Etc/GMT-1)",
-                    yaxis_title="%",
-                    yaxis=dict(range=[0, 105]),
-                    hovermode="x unified",
-                    margin=dict(l=10, r=10, t=35, b=10),
-                )
+                fig_rh = px.line(df_rh, x="time_solare_dt", y="rh_pct", color="Stazione", title="Umidità Relativa (%)", height=310)
+                fig_rh.update_layout(xaxis_title="Ora Solare (Etc/GMT-1)", yaxis_title="%", yaxis=dict(range=[0, 105]), hovermode="x unified", margin=dict(l=10, r=10, t=35, b=10))
                 st.plotly_chart(fig_rh, use_container_width=True)
             else:
                 st.info("Nessun dato umidità nella finestra.")
 
             df_rad = df_win.dropna(subset=["rad_wm2"])
             if not df_rad.empty:
-                fig_rad = px.line(
-                    df_rad,
-                    x="time_solare_dt",
-                    y="rad_wm2",
-                    color="Stazione",
-                    title="Radiazione Solare Globale (W/m²)",
-                    height=320,
-                )
-                fig_rad.update_layout(
-                    xaxis_title="Ora Solare (Etc/GMT-1)",
-                    yaxis_title="W/m²",
-                    hovermode="x unified",
-                    margin=dict(l=10, r=10, t=35, b=10),
-                )
+                fig_rad = px.line(df_rad, x="time_solare_dt", y="rad_wm2", color="Stazione", title="Radiazione Solare Globale (W/m²)", height=310)
+                fig_rad.update_layout(xaxis_title="Ora Solare (Etc/GMT-1)", yaxis_title="W/m²", hovermode="x unified", margin=dict(l=10, r=10, t=35, b=10))
                 st.plotly_chart(fig_rad, use_container_width=True)
             else:
                 st.info("Nessun dato radiazione nella finestra.")
 
-    with tab_health:
-        st.markdown("#### Copertura Giornaliera (slot da 15m per stazione — intero archivio CSV)")
-        df_cov = df_all.copy()
-        df_cov["giorno"] = df_cov["time_solare_dt"].dt.strftime("%Y-%m-%d")
-        piv = df_cov.pivot_table(index="Stazione", columns="giorno", values="time_solare_dt", aggfunc="count", fill_value=0)
-        # Includi anche stazioni con 0 righe
-        for st_name in registry["Stazione"]:
-            if st_name not in piv.index:
-                piv.loc[st_name] = 0
-        piv = piv.reindex(registry["Stazione"])
-        fig_cov = px.imshow(
-            piv,
-            text_auto=True,
-            aspect="auto",
-            color_continuous_scale="YlGnBu",
-            zmin=0,
-            zmax=96,
-            labels=dict(x="Giorno (Ora Solare)", y="Stazione", color="Slot / 96"),
-            height=360,
-        )
-        fig_cov.update_layout(margin=dict(l=10, r=10, t=15, b=10))
-        st.plotly_chart(fig_cov, use_container_width=True)
+    with tab_det:
+        detail_opts = [s for s in sel_stations if s in set(df_all["Stazione"])]
+        if detail_opts:
+            sel_detail = st.selectbox("Seleziona stazione", options=detail_opts, index=0)
+            sub_d = df_win[df_win["Stazione"] == sel_detail].sort_values("time_solare_dt")
 
-        st.markdown("#### Completezza Sensori per Stazione (% valori non nulli)")
-        comp_rows = []
-        for _, meta in registry.iterrows():
-            sub = df_all[df_all["code"] == meta["code"]]
-            rec = {
-                "Rete": meta["Rete"],
-                "Codice": meta["code"],
-                "Stazione": meta["Stazione"],
-                "Slot totali": len(sub),
-                "Primo slot": sub["time_solare_dt"].min().strftime("%d/%m %H:%M") if not sub.empty else "—",
-                "Ultimo slot": sub["time_solare_dt"].max().strftime("%d/%m %H:%M") if not sub.empty else "—",
-            }
-            for col, lbl in [
-                ("ws_kn", "Vento %"),
-                ("gust_kn", "Raffica %"),
-                ("wd_deg", "Dir %"),
-                ("temp_c", "Temp %"),
-                ("rh_pct", "UR %"),
-                ("press_hpa", "Press %"),
-                ("rad_wm2", "Rad %"),
-            ]:
-                rec[lbl] = round(sub[col].notna().mean() * 100.0, 0) if not sub.empty else 0.0
-            comp_rows.append(rec)
-        st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
-
-    st.divider()
-
-    # ==========================================================================
-    # SEZIONE 3: DETTAGLIO SINGOLA STAZIONE & EXPORT
-    # ==========================================================================
-    st.subheader("Dettaglio Singola Stazione & Export")
-    detail_opts = [s for s in sel_stations if s in set(df_all["Stazione"])]
-    if detail_opts:
-        sel_detail = st.selectbox("Seleziona stazione", options=detail_opts, index=0)
-        sub_d = df_win[df_win["Stazione"] == sel_detail].sort_values("time_solare_dt")
-
-        if not sub_d.empty:
-            fig_det = make_subplots(specs=[[{"secondary_y": True}]])
-            fig_det.add_trace(
-                go.Scatter(
-                    x=sub_d["time_solare_dt"],
-                    y=sub_d[wind_col],
-                    name=f"Vento ({wind_unit})",
-                    line=dict(color="#1f77b4", width=2.4),
-                ),
-                secondary_y=False,
-            )
-            if sub_d[gust_col].notna().any():
+            if not sub_d.empty:
+                fig_det = make_subplots(specs=[[{"secondary_y": True}]])
                 fig_det.add_trace(
-                    go.Scatter(
-                        x=sub_d["time_solare_dt"],
-                        y=sub_d[gust_col],
-                        name=f"Raffica ({wind_unit})",
-                        line=dict(color="#ff7f0e", width=1.6, dash="dot"),
-                    ),
+                    go.Scatter(x=sub_d["time_solare_dt"], y=sub_d[wind_col], name=f"Vento ({wind_unit})", line=dict(color="#1f77b4", width=2.4)),
                     secondary_y=False,
                 )
-            if sub_d["temp_c"].notna().any():
-                fig_det.add_trace(
-                    go.Scatter(
-                        x=sub_d["time_solare_dt"],
-                        y=sub_d["temp_c"],
-                        name="Temperatura (°C)",
-                        line=dict(color="#d62728", width=1.8),
-                    ),
-                    secondary_y=True,
+                if sub_d[gust_col].notna().any():
+                    fig_det.add_trace(
+                        go.Scatter(x=sub_d["time_solare_dt"], y=sub_d[gust_col], name=f"Raffica ({wind_unit})", line=dict(color="#ff7f0e", width=1.6, dash="dot")),
+                        secondary_y=False,
+                    )
+                if sub_d["temp_c"].notna().any():
+                    fig_det.add_trace(
+                        go.Scatter(x=sub_d["time_solare_dt"], y=sub_d["temp_c"], name="Temperatura (°C)", line=dict(color="#d62728", width=1.8)),
+                        secondary_y=True,
+                    )
+                fig_det.update_layout(
+                    height=330,
+                    hovermode="x unified",
+                    margin=dict(l=10, r=10, t=20, b=10),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
                 )
-            fig_det.update_layout(
-                height=340,
-                hovermode="x unified",
-                margin=dict(l=10, r=10, t=20, b=10),
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-            )
-            fig_det.update_xaxes(title_text="Ora Solare (Etc/GMT-1)")
-            fig_det.update_yaxes(title_text=f"Vento ({wind_unit})", secondary_y=False)
-            fig_det.update_yaxes(title_text="Temperatura (°C)", secondary_y=True)
-            st.plotly_chart(fig_det, use_container_width=True)
+                fig_det.update_xaxes(title_text="Ora Solare (Etc/GMT-1)")
+                fig_det.update_yaxes(title_text=f"Vento ({wind_unit})", secondary_y=False)
+                fig_det.update_yaxes(title_text="Temperatura (°C)", secondary_y=True)
+                st.plotly_chart(fig_det, use_container_width=True)
 
-            exp_cols = [
-                "time_solare",
-                "Rete",
-                "code",
-                "Stazione",
-                "ws_kn",
-                "ws_kmh",
-                "gust_kn",
-                "gust_kmh",
-                "wd_deg",
-                "wd_card",
-                "temp_c",
-                "rh_pct",
-                "press_hpa",
-                "rad_wm2",
-                "fetched_at",
-            ]
-            csv_bytes = sub_d[[c for c in exp_cols if c in sub_d.columns]].to_csv(index=False).encode("utf-8")
-            st.download_button(
-                label=f"⬇️ Scarica CSV ({sel_detail} — {len(sub_d)} righe)",
-                data=csv_bytes,
-                file_name=f"stazione_{sub_d.iloc[0]['code']}_ora_solare.csv",
-                mime="text/csv",
-            )
-        else:
-            st.info(f"Nessun dato per {sel_detail} nella finestra '{window_opt}'.")
+                exp_cols = [
+                    "time_solare",
+                    "Rete",
+                    "code",
+                    "Stazione",
+                    "ws_kn",
+                    "ws_kmh",
+                    "gust_kn",
+                    "gust_kmh",
+                    "wd_deg",
+                    "wd_card",
+                    "temp_c",
+                    "rh_pct",
+                    "press_hpa",
+                    "rad_wm2",
+                    "fetched_at",
+                ]
+                csv_bytes = sub_d[[c for c in exp_cols if c in sub_d.columns]].to_csv(index=False).encode("utf-8")
+                st.download_button(
+                    label=f"⬇️ Scarica CSV ({sel_detail} — {len(sub_d)} righe)",
+                    data=csv_bytes,
+                    file_name=f"stazione_{sub_d.iloc[0]['code']}_ora_solare.csv",
+                    mime="text/csv",
+                )
+            else:
+                st.info(f"Nessun dato per {sel_detail} nella finestra '{window_opt}'.")
 
 
 if __name__ == "__main__":
