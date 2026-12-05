@@ -59,6 +59,24 @@ EXPECTED_SENSORS_BY_SOURCE: dict[str, list[tuple[str, str]]] = {
     ],
 }
 
+# Override esplicito per stazioni prive fisicamente di alcuni sensori
+STATION_EXPECTED_SENSORS_OVERRIDE: dict[str, list[tuple[str, str]]] = {
+    VADA_STATION_ID: [
+        ("ws_kn", "Vento"),
+        ("wd_deg", "Dir"),
+        ("rh_pct", "UR"),
+        ("press_hpa", "Press"),
+        ("rad_wm2", "Rad"),
+    ],
+    "tsc275": [  # Rosignano Solvay (MNW): priva di barometro smlp
+        ("ws_kn", "Vento"),
+        ("gust_kn", "Raffica"),
+        ("wd_deg", "Dir"),
+        ("temp_c", "Temp"),
+        ("rh_pct", "UR"),
+    ],
+}
+
 # Coordinate stazioni agganciate (WGS84) per mappa
 STATION_COORDS: dict[str, tuple[float, float]] = {
     VADA_STATION_ID: (43.350, 10.450),     # Vada (LaMMA 3950)
@@ -308,7 +326,10 @@ def build_latest_snapshot(df: pd.DataFrame, registry: pd.DataFrame, now_sol: dat
     for _, meta in registry.iterrows():
         code = meta["code"]
         src = meta["source"]
-        expected = EXPECTED_SENSORS_BY_SOURCE.get(src, [("ws_kn", "Vento"), ("temp_c", "Temp")])
+        expected = STATION_EXPECTED_SENSORS_OVERRIDE.get(
+            code,
+            EXPECTED_SENSORS_BY_SOURCE.get(src, [("ws_kn", "Vento"), ("temp_c", "Temp")]),
+        )
         sub = df[df["code"] == code]
 
         if sub.empty:
@@ -355,7 +376,12 @@ def build_latest_snapshot(df: pd.DataFrame, registry: pd.DataFrame, now_sol: dat
         badge, sev_rank = _status_badge_and_rank(age_min)
 
         slot_24h = int((sub["time_solare_dt"] >= cutoff_24h).sum())
-        missing_lbls = [lbl for col, lbl in expected if pd.isna(last.get(col))]
+        is_calm = pd.notna(last.get("ws_kn")) and float(last.get("ws_kn")) <= 0.2
+        missing_lbls = [
+            lbl
+            for col, lbl in expected
+            if pd.isna(last.get(col)) and not (col == "wd_deg" and is_calm)
+        ]
         ok_count = len(expected) - len(missing_lbls)
 
         rows.append(

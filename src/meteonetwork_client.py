@@ -145,17 +145,29 @@ def fetch_meteonetwork_sentinels(token: str, stations: list[dict] | None = None)
             continue
 
         if made_http_call:
-            time.sleep(1.6)  # Policy MeteoNetwork: < 1 req/sec, 1 thread
+            time.sleep(3.5)  # Policy MeteoNetwork: < 5 req/min senza burst
         made_http_call = True
 
-        try:
-            resp = requests.get(
-                f"{API_BASE_URL}/data-realtime/{code}",
-                headers=headers,
-                timeout=12,
-            )
-        except Exception as exc:
-            warn_msg = f"Errore connessione MeteoNetwork ({code}): {exc}"
+        resp = None
+        for attempt in range(2):
+            try:
+                resp = requests.get(
+                    f"{API_BASE_URL}/data-realtime/{code}",
+                    headers=headers,
+                    timeout=12,
+                )
+            except Exception as exc:
+                warn_msg = f"Errore connessione MeteoNetwork ({code}): {exc}"
+                resp = None
+                break
+
+            if resp.status_code == 429 and attempt == 0:
+                retry_after = min(25.0, max(16.0, float(resp.headers.get("Retry-After", 16) or 16)))
+                time.sleep(retry_after)
+                continue
+            break
+
+        if resp is None:
             if entry and (now_ts - entry.get("fetched_ts", 0)) < STALE_FALLBACK_SEC:
                 rows.append(entry["row"])
             continue
