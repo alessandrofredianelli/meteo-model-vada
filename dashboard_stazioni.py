@@ -173,7 +173,13 @@ def _file_mtime(path: str) -> float:
 
 def _read_csv_source(raw_url: str, local_path: str, dtype: dict | None = None) -> tuple[pd.DataFrame, str]:
     try:
-        resp = requests.get(raw_url, timeout=8)
+        cache_bust = int(datetime.now(timezone.utc).timestamp() // 60)
+        resp = requests.get(
+            raw_url,
+            params={"t": cache_bust},
+            headers={"Cache-Control": "no-cache"},
+            timeout=8,
+        )
         if resp.status_code == 200 and resp.text.strip():
             df = pd.read_csv(StringIO(resp.text), dtype=dtype)
             if not df.empty:
