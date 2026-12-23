@@ -242,3 +242,7 @@ time_solare,ws_kmh,ws_kn,source_url,fetched_at,press_hpa,temp_c,rh_pct,rad_wm2,w
 2026-12-23 02:00:00,18.4,9.94,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 01:47:28 UTC,1011.3,,83.6,0.0,45.0
 2026-12-23 02:15:00,16.7,9.02,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 01:47:28 UTC,1011.4,,83.0,0.0,45.0
 2026-12-23 02:30:00,17.6,9.5,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 01:47:28 UTC,1011.7,,82.5,0.0,45.0
+2026-12-23 08:30:00,17.8,9.61,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 08:30:31 UTC,1015.2,,72.5,45.6,45.0
+2026-12-23 08:45:00,14.0,7.56,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 08:30:31 UTC,1015.5,,72.8,77.2,90.0
+2026-12-23 09:00:00,11.9,6.43,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 08:30:31 UTC,1015.7,,77.8,101.8,90.0
+2026-12-23 09:15:00,11.3,6.1,https://www.lamma.toscana.it/dbmeteo/3950/2026/3950_2026-12-23_vdmk.png,2026-12-23 08:30:31 UTC,1015.9,,77.8,126.3,90.0
