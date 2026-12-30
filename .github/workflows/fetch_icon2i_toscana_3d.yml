@@ -1,0 +1,40 @@
+name: Fetch ICON-2I 3D Toscana (Pisa-Follonica)
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Data da scaricare (YYYY-MM-DD, ora solare Etc/GMT-1)"
+        required: true
+        default: "2026-06-22"
+      model:
+        description: "Modello Open-Meteo"
+        required: true
+        default: "italia_meteo_arpae_icon_2i"
+
+jobs:
+  fetch_toscana_3d:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch ICON-2I 3D grid
+        run: |
+          mkdir -p out_artifacts
+          python3 research/fetch_icon2i_toscana_3d.py \
+            --date "${{ inputs.date }}" \
+            --model "${{ inputs.model }}" \
+            --out-dir out_artifacts
+
+      - name: Upload 3D JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: icon2i_toscana_3d_${{ inputs.date }}
+          path: out_artifacts/*
+          retention-days: 7
