@@ -1,7 +1,7 @@
 # TASKS.md — Regia Multi-Regime Vento Vada (Livello 1)
 
 > **Ultimo aggiornamento:** 2027-01-01 (`Etc/GMT-1`)
-> **Base `main`:** `514ddd0` (`cloud_run_v61` live su `b1f0502`, `T01` `e91ccb6`, `T02` `c04c74e`, `T04` `ba28d62`, `T03` `fca858a`/`514ddd0`)
+> **Base `main`:** `222fd4e` (`cloud_run_v61` live su `b1f0502`, `T01` `e91ccb6`, `T02` `c04c74e`, `T04` `ba28d62`, `T03` `514ddd0`, `T05` `222fd4e`)
 > **Convenzione:** ogni chat di Livello 2 lavora su un proprio branch `task/TXX-nome`, salva il report in `docs/handoffs/TXX.md` e chiede conferma prima di `git push`. Non toccare `src/` né `cloud_run_v61/` finché la chat di regia non approva la promozione.
 
 ---
@@ -44,7 +44,7 @@
 | **T02** | Dataset sinottico NW-Med + analisi empirica regimi **per finestra temporale** (2025–2026) | `task/T02-synoptic-dataset-regimes` | Punta · Alto | — | `merged` | Commit `c04c74e` unito in fast-forward su `main` (`docs/handoffs/T02.md`): Griglia 12pt `icon_eu`, 3h windows, 82.4% gg ibridi. Blind 2026 ROC-AUC: `R1=0.942, R2=0.983, R3=0.894, R4=0.939, R5=0.948, R6=0.915`. `16/16` Giugno `R1`, `0/16` falsi `R2`, `8/8` campioni OK. |
 | **T03** | Prototipo Cervello Centrale (Layer 0 router a finestre + front trigger + safety override) | `task/T03-central-brain-router` | Punta · Alto | T02 (`c04c74e`) | `merged` | Commit `fca858a` unito su `main` (`514ddd0`, `docs/handoffs/T03.md`): Blind 2026 `LIVE_1H` Acc `77.6%`, Macro-AUC `0.954`, ECE `0.017–0.032`. `Front Trigger + Override`: F1 `0.880` (`FAR JJA 0.7%`, JJA giorni `Rec 100% 6/6`). Routing `v6.1`: `99.1%` Maestrale, `100%` biforc., `16/16` Giugno, `8/8` campioni, `5/5` invarianti. RAM `24.6 MB`, `545 ms`. |
 | **T04** | Specialista R2: aggancio `Front Dynamics Tracker` ↔ campi 2D NWP (`Δt_m`, offset, trust weight) | `task/T04-front-nwp-coupling` | Punta · Medio/Alto | T01 (`e91ccb6`) | `merged` | Commit `5c35a4f` unito su `main` (`ba28d62`, `docs/handoffs/T04.md`): 4 modelli NWP (`15×20` → `191×267`). Fronte `31/12`: `+51..+72 min`, `ICON-2I` best (`w=0.288`, `r: 0.736→0.762`). Calmo `01/01`: `0/4` falsi allarmi, pesi neutri `0.250`. RSS `241.2 MB` (`23.5%` di `1Gi`). |
-| **T05** | Specialista R3 (Libeccio / Ponente) | `task/T05-specialist-libeccio` | Punta · Medio/Alto | T02, T03 | `ready` | — |
+| **T05** | Specialista R3 (Libeccio / Ponente) | `task/T05-specialist-libeccio` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `222fd4e` unito in fast-forward su `main` (`docs/handoffs/T05.md`): Blind 2026 `R3` strategico `1.715 kn` (`T_0830`) / `1.674` (`T_1100`) vs `v6.1 1.824` e `AR25 2.160` (`4/4` stagioni; `R2→R3 -0.45 kn`). Dir `14.8°`, Raffiche `1.985 kn`. Nowcast batte `v6.1` in `DJF/SON/R2→R3/+4h`. Zero-reg `R1`, `5/5` invarianti, `2.47 MB`, `46.1 MB` RAM. |
 | **T06** | Specialista R4 (Scirocco / Ostro) | `task/T06-specialist-scirocco` | Punta · Medio/Alto | T02, T03 | `ready` | — |
 | **T07** | Specialista R5 (Grecale / Tramontana) | `task/T07-specialist-grecale` | Punta · Medio/Alto | T02, T03 | `ready` | — |
 | **T08** | Integrazione Layer 0 + Specialisti in `cloud_run_v61/` e dashboard multi-regime | `task/T08-cloud-run-integration` | Punta · Alto | T03, T04 | `backlog` | — |
