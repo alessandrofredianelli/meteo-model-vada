@@ -1,0 +1,1864 @@
+{
+  "2026-05-08": {
+    "schema_version": "layer0_router_v1.0",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-05-08",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "layer0_central_brain_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "routing_thresholds": {
+        "thr_r1_route": 0.18,
+        "thr_r5_am_route": 0.34,
+        "thr_front_watch": 0.15,
+        "thr_front_trigger": 0.29,
+        "thr_front_full": 0.65,
+        "thr_r34_blend_start": 0.45,
+        "thr_r34_blend_full": 0.8,
+        "r34_max_blend_weight": 0.85
+      }
+    },
+    "day_decision": {
+      "is_thermal_day": true,
+      "r1_mode": "R1_thermal",
+      "max_day_dT_land_sea_c": 4.0,
+      "route_unified_v61": true,
+      "v61_gate_via_r1": true,
+      "v61_gate_via_bifurcation": true,
+      "front_tracker_on": false,
+      "front_trigger_status": "OFF",
+      "safety_override_active": false,
+      "safety_override_severity": "NONE",
+      "metrics": {
+        "max_p_r1_thermal_w3_w6": 0.8332,
+        "max_p_r5_w2_w3": 0.8877,
+        "max_p_r2_w2_w6": 0.0456
+      },
+      "reasons": [
+        "max_W3_W6_P_R1_thermal(0.83)>=thr(0.18)",
+        "am_bifurcation_P_R5(0.89)>=thr(0.34)_no_front"
+      ]
+    },
+    "safety_override_live": {
+      "active": false,
+      "severity": "NONE",
+      "triggers": [],
+      "thermal_guard_applied": false,
+      "diagnostics": {
+        "dp3h_local_hpa": 0.82,
+        "max_abs_dp3h_hpa": 0.82,
+        "vada_wshift_3h_deg": 84.4,
+        "gorg_wshift_3h_deg": 17.0,
+        "p_eff_hpa": 1009.5,
+        "csi_obs_1h": 0.43,
+        "radar_vmi_dbz": null
+      }
+    },
+    "windows_3h": [
+      {
+        "block": "W2",
+        "hours": "06-09",
+        "probs": {
+          "R1": 0.0115,
+          "R2": 0.0131,
+          "R3": 0.0064,
+          "R4": 0.0072,
+          "R5": 0.8877,
+          "R6": 0.0741
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0115,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W3",
+        "hours": "09-12",
+        "probs": {
+          "R1": 0.0717,
+          "R2": 0.0456,
+          "R3": 0.0332,
+          "R4": 0.0191,
+          "R5": 0.8134,
+          "R6": 0.0171
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0717,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W4",
+        "hours": "12-15",
+        "probs": {
+          "R1": 0.778,
+          "R2": 0.0083,
+          "R3": 0.0665,
+          "R4": 0.0086,
+          "R5": 0.0824,
+          "R6": 0.0563
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.778,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W5",
+        "hours": "15-18",
+        "probs": {
+          "R1": 0.8332,
+          "R2": 0.0246,
+          "R3": 0.0264,
+          "R4": 0.0061,
+          "R5": 0.0626,
+          "R6": 0.0472
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.8332,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W6",
+        "hours": "18-21",
+        "probs": {
+          "R1": 0.7747,
+          "R2": 0.0166,
+          "R3": 0.0349,
+          "R4": 0.0072,
+          "R5": 0.0548,
+          "R6": 0.1119
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.7747,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      }
+    ],
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "probs": {
+          "R1": 0.0035,
+          "R2": 0.0062,
+          "R3": 0.0022,
+          "R4": 0.0015,
+          "R5": 0.9009,
+          "R6": 0.0857
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "07:00",
+        "probs": {
+          "R1": 0.0037,
+          "R2": 0.0114,
+          "R3": 0.0022,
+          "R4": 0.0023,
+          "R5": 0.9227,
+          "R6": 0.0578
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "08:00",
+        "probs": {
+          "R1": 0.0113,
+          "R2": 0.0622,
+          "R3": 0.003,
+          "R4": 0.0036,
+          "R5": 0.8957,
+          "R6": 0.0242
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "09:00",
+        "probs": {
+          "R1": 0.0534,
+          "R2": 0.0485,
+          "R3": 0.0032,
+          "R4": 0.0057,
+          "R5": 0.884,
+          "R6": 0.0052
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "10:00",
+        "probs": {
+          "R1": 0.1117,
+          "R2": 0.0603,
+          "R3": 0.004,
+          "R4": 0.0088,
+          "R5": 0.807,
+          "R6": 0.0082
+        },
+        "dominant_regime": "R5",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "11:00",
+        "probs": {
+          "R1": 0.5862,
+          "R2": 0.0615,
+          "R3": 0.0113,
+          "R4": 0.0081,
+          "R5": 0.3214,
+          "R6": 0.0114
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "12:00",
+        "probs": {
+          "R1": 0.6712,
+          "R2": 0.0342,
+          "R3": 0.1143,
+          "R4": 0.0064,
+          "R5": 0.1332,
+          "R6": 0.0407
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "13:00",
+        "probs": {
+          "R1": 0.7857,
+          "R2": 0.0342,
+          "R3": 0.0299,
+          "R4": 0.0045,
+          "R5": 0.111,
+          "R6": 0.0347
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "14:00",
+        "probs": {
+          "R1": 0.872,
+          "R2": 0.0083,
+          "R3": 0.0143,
+          "R4": 0.005,
+          "R5": 0.0751,
+          "R6": 0.0253
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "15:00",
+        "probs": {
+          "R1": 0.8565,
+          "R2": 0.0185,
+          "R3": 0.0184,
+          "R4": 0.003,
+          "R5": 0.079,
+          "R6": 0.0246
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "16:00",
+        "probs": {
+          "R1": 0.8926,
+          "R2": 0.0223,
+          "R3": 0.0197,
+          "R4": 0.002,
+          "R5": 0.0454,
+          "R6": 0.018
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "17:00",
+        "probs": {
+          "R1": 0.8526,
+          "R2": 0.0197,
+          "R3": 0.0182,
+          "R4": 0.0035,
+          "R5": 0.0437,
+          "R6": 0.0624
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "18:00",
+        "probs": {
+          "R1": 0.7873,
+          "R2": 0.0592,
+          "R3": 0.0286,
+          "R4": 0.0025,
+          "R5": 0.0328,
+          "R6": 0.0895
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "19:00",
+        "probs": {
+          "R1": 0.7829,
+          "R2": 0.0716,
+          "R3": 0.0146,
+          "R4": 0.0026,
+          "R5": 0.0555,
+          "R6": 0.0728
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "20:00",
+        "probs": {
+          "R1": 0.641,
+          "R2": 0.0598,
+          "R3": 0.0312,
+          "R4": 0.0054,
+          "R5": 0.074,
+          "R6": 0.1887
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      }
+    ]
+  },
+  "2026-06-22": {
+    "schema_version": "layer0_router_v1.0",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-06-22",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "layer0_central_brain_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "routing_thresholds": {
+        "thr_r1_route": 0.18,
+        "thr_r5_am_route": 0.34,
+        "thr_front_watch": 0.15,
+        "thr_front_trigger": 0.29,
+        "thr_front_full": 0.65,
+        "thr_r34_blend_start": 0.45,
+        "thr_r34_blend_full": 0.8,
+        "r34_max_blend_weight": 0.85
+      }
+    },
+    "day_decision": {
+      "is_thermal_day": true,
+      "r1_mode": "R1_thermal",
+      "max_day_dT_land_sea_c": 9.5,
+      "route_unified_v61": true,
+      "v61_gate_via_r1": true,
+      "v61_gate_via_bifurcation": false,
+      "front_tracker_on": false,
+      "front_trigger_status": "OFF",
+      "safety_override_active": false,
+      "safety_override_severity": "NONE",
+      "metrics": {
+        "max_p_r1_thermal_w3_w6": 0.9719,
+        "max_p_r5_w2_w3": 0.0192,
+        "max_p_r2_w2_w6": 0.0401
+      },
+      "reasons": [
+        "max_W3_W6_P_R1_thermal(0.97)>=thr(0.18)"
+      ]
+    },
+    "safety_override_live": {
+      "active": false,
+      "severity": "NONE",
+      "triggers": [],
+      "thermal_guard_applied": false,
+      "diagnostics": {
+        "dp3h_local_hpa": 0.47,
+        "max_abs_dp3h_hpa": 0.47,
+        "vada_wshift_3h_deg": 153.6,
+        "gorg_wshift_3h_deg": 39.7,
+        "p_eff_hpa": 1019.0,
+        "csi_obs_1h": 0.61,
+        "radar_vmi_dbz": null
+      }
+    },
+    "windows_3h": [
+      {
+        "block": "W2",
+        "hours": "06-09",
+        "probs": {
+          "R1": 0.0136,
+          "R2": 0.0045,
+          "R3": 0.0073,
+          "R4": 0.0058,
+          "R5": 0.0192,
+          "R6": 0.9497
+        },
+        "dominant_regime": "R6",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0136,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W3",
+        "hours": "09-12",
+        "probs": {
+          "R1": 0.2226,
+          "R2": 0.0092,
+          "R3": 0.447,
+          "R4": 0.0105,
+          "R5": 0.0126,
+          "R6": 0.2981
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.2226,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "soft_blend_r3_r4",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 0.9818,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0178,
+          "specialist_R4": 0.0004,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W4",
+        "hours": "12-15",
+        "probs": {
+          "R1": 0.9188,
+          "R2": 0.0401,
+          "R3": 0.0217,
+          "R4": 0.003,
+          "R5": 0.0066,
+          "R6": 0.0098
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.9188,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W5",
+        "hours": "15-18",
+        "probs": {
+          "R1": 0.9458,
+          "R2": 0.0277,
+          "R3": 0.0136,
+          "R4": 0.0039,
+          "R5": 0.0045,
+          "R6": 0.0045
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.9458,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W6",
+        "hours": "18-21",
+        "probs": {
+          "R1": 0.9719,
+          "R2": 0.0067,
+          "R3": 0.0094,
+          "R4": 0.0029,
+          "R5": 0.0047,
+          "R6": 0.0043
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.9719,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "pure_v61",
+        "active_engine": "unified_v61",
+        "weights": {
+          "unified_v61": 1.0,
+          "front_specialist_R2": 0.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      }
+    ],
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "probs": {
+          "R1": 0.0122,
+          "R2": 0.0044,
+          "R3": 0.0093,
+          "R4": 0.0057,
+          "R5": 0.0349,
+          "R6": 0.9335
+        },
+        "dominant_regime": "R6",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "07:00",
+        "probs": {
+          "R1": 0.0171,
+          "R2": 0.0058,
+          "R3": 0.0063,
+          "R4": 0.0117,
+          "R5": 0.0213,
+          "R6": 0.9379
+        },
+        "dominant_regime": "R6",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "08:00",
+        "probs": {
+          "R1": 0.1376,
+          "R2": 0.0064,
+          "R3": 0.0661,
+          "R4": 0.0379,
+          "R5": 0.0128,
+          "R6": 0.7391
+        },
+        "dominant_regime": "R6",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "09:00",
+        "probs": {
+          "R1": 0.2814,
+          "R2": 0.0095,
+          "R3": 0.1852,
+          "R4": 0.0166,
+          "R5": 0.0096,
+          "R6": 0.4976
+        },
+        "dominant_regime": "R6",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "10:00",
+        "probs": {
+          "R1": 0.5824,
+          "R2": 0.0073,
+          "R3": 0.2395,
+          "R4": 0.0166,
+          "R5": 0.0139,
+          "R6": 0.1404
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "11:00",
+        "probs": {
+          "R1": 0.844,
+          "R2": 0.0043,
+          "R3": 0.0863,
+          "R4": 0.0038,
+          "R5": 0.0084,
+          "R6": 0.0533
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "12:00",
+        "probs": {
+          "R1": 0.8942,
+          "R2": 0.008,
+          "R3": 0.0433,
+          "R4": 0.0042,
+          "R5": 0.0051,
+          "R6": 0.0451
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "13:00",
+        "probs": {
+          "R1": 0.9318,
+          "R2": 0.0371,
+          "R3": 0.0163,
+          "R4": 0.0016,
+          "R5": 0.0079,
+          "R6": 0.0052
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "14:00",
+        "probs": {
+          "R1": 0.841,
+          "R2": 0.1431,
+          "R3": 0.0049,
+          "R4": 0.002,
+          "R5": 0.007,
+          "R6": 0.002
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "15:00",
+        "probs": {
+          "R1": 0.8946,
+          "R2": 0.0879,
+          "R3": 0.0049,
+          "R4": 0.0019,
+          "R5": 0.0078,
+          "R6": 0.0028
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "16:00",
+        "probs": {
+          "R1": 0.9235,
+          "R2": 0.0649,
+          "R3": 0.0033,
+          "R4": 0.0027,
+          "R5": 0.0034,
+          "R6": 0.0022
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "17:00",
+        "probs": {
+          "R1": 0.9647,
+          "R2": 0.0177,
+          "R3": 0.0051,
+          "R4": 0.0036,
+          "R5": 0.005,
+          "R6": 0.0039
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "18:00",
+        "probs": {
+          "R1": 0.9843,
+          "R2": 0.0043,
+          "R3": 0.0031,
+          "R4": 0.0015,
+          "R5": 0.004,
+          "R6": 0.0027
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "19:00",
+        "probs": {
+          "R1": 0.9874,
+          "R2": 0.0024,
+          "R3": 0.0026,
+          "R4": 0.001,
+          "R5": 0.0029,
+          "R6": 0.0038
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      },
+      {
+        "hour_solare": "20:00",
+        "probs": {
+          "R1": 0.941,
+          "R2": 0.0064,
+          "R3": 0.0068,
+          "R4": 0.0039,
+          "R5": 0.0335,
+          "R6": 0.0085
+        },
+        "dominant_regime": "R1",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": false,
+        "active_engine": "unified_v61",
+        "w_unified_v61": 1.0,
+        "w_front_R2": 0.0
+      }
+    ]
+  },
+  "2026-10-08": {
+    "schema_version": "layer0_router_v1.0",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-10-08",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "layer0_central_brain_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "routing_thresholds": {
+        "thr_r1_route": 0.18,
+        "thr_r5_am_route": 0.34,
+        "thr_front_watch": 0.15,
+        "thr_front_trigger": 0.29,
+        "thr_front_full": 0.65,
+        "thr_r34_blend_start": 0.45,
+        "thr_r34_blend_full": 0.8,
+        "r34_max_blend_weight": 0.85
+      }
+    },
+    "day_decision": {
+      "is_thermal_day": true,
+      "r1_mode": "R1_thermal",
+      "max_day_dT_land_sea_c": 0.63,
+      "route_unified_v61": false,
+      "v61_gate_via_r1": false,
+      "v61_gate_via_bifurcation": false,
+      "front_tracker_on": true,
+      "front_trigger_status": "ACTIVE_PROB",
+      "safety_override_active": false,
+      "safety_override_severity": "NONE",
+      "metrics": {
+        "max_p_r1_thermal_w3_w6": 0.0057,
+        "max_p_r5_w2_w3": 0.0024,
+        "max_p_r2_w2_w6": 0.9755
+      },
+      "reasons": [
+        "front_tracker_ACTIVE_PROB(max_P_R2=0.98)"
+      ]
+    },
+    "safety_override_live": {
+      "active": false,
+      "severity": "NONE",
+      "triggers": [],
+      "thermal_guard_applied": false,
+      "diagnostics": {
+        "dp3h_local_hpa": -0.68,
+        "max_abs_dp3h_hpa": 0.68,
+        "vada_wshift_3h_deg": 54.3,
+        "gorg_wshift_3h_deg": 19.8,
+        "p_eff_hpa": 1008.0,
+        "csi_obs_1h": 0.37,
+        "radar_vmi_dbz": null
+      }
+    },
+    "windows_3h": [
+      {
+        "block": "W2",
+        "hours": "06-09",
+        "probs": {
+          "R1": 0.0016,
+          "R2": 0.9704,
+          "R3": 0.0035,
+          "R4": 0.012,
+          "R5": 0.0024,
+          "R6": 0.01
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0016,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W3",
+        "hours": "09-12",
+        "probs": {
+          "R1": 0.0016,
+          "R2": 0.9746,
+          "R3": 0.0047,
+          "R4": 0.011,
+          "R5": 0.0021,
+          "R6": 0.0059
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0016,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W4",
+        "hours": "12-15",
+        "probs": {
+          "R1": 0.003,
+          "R2": 0.9755,
+          "R3": 0.0058,
+          "R4": 0.0095,
+          "R5": 0.0021,
+          "R6": 0.0042
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.003,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W5",
+        "hours": "15-18",
+        "probs": {
+          "R1": 0.0057,
+          "R2": 0.9669,
+          "R3": 0.0119,
+          "R4": 0.0085,
+          "R5": 0.002,
+          "R6": 0.005
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0057,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W6",
+        "hours": "18-21",
+        "probs": {
+          "R1": 0.0041,
+          "R2": 0.9683,
+          "R3": 0.0092,
+          "R4": 0.0116,
+          "R5": 0.0026,
+          "R6": 0.0041
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "p_r1_thermal": 0.0041,
+        "p_r1_cold_nw": 0.0,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      }
+    ],
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "probs": {
+          "R1": 0.0004,
+          "R2": 0.9928,
+          "R3": 0.0006,
+          "R4": 0.0031,
+          "R5": 0.0019,
+          "R6": 0.0012
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "07:00",
+        "probs": {
+          "R1": 0.0006,
+          "R2": 0.9939,
+          "R3": 0.0002,
+          "R4": 0.0027,
+          "R5": 0.0016,
+          "R6": 0.0009
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "08:00",
+        "probs": {
+          "R1": 0.0008,
+          "R2": 0.9914,
+          "R3": 0.0005,
+          "R4": 0.004,
+          "R5": 0.0016,
+          "R6": 0.0016
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "09:00",
+        "probs": {
+          "R1": 0.0006,
+          "R2": 0.9947,
+          "R3": 0.0005,
+          "R4": 0.0022,
+          "R5": 0.0011,
+          "R6": 0.001
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "10:00",
+        "probs": {
+          "R1": 0.0006,
+          "R2": 0.9932,
+          "R3": 0.0008,
+          "R4": 0.0034,
+          "R5": 0.0009,
+          "R6": 0.0011
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "11:00",
+        "probs": {
+          "R1": 0.0007,
+          "R2": 0.9946,
+          "R3": 0.0008,
+          "R4": 0.0031,
+          "R5": 0.0005,
+          "R6": 0.0003
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "12:00",
+        "probs": {
+          "R1": 0.0005,
+          "R2": 0.9943,
+          "R3": 0.0007,
+          "R4": 0.0039,
+          "R5": 0.0004,
+          "R6": 0.0002
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "13:00",
+        "probs": {
+          "R1": 0.0005,
+          "R2": 0.995,
+          "R3": 0.0006,
+          "R4": 0.0031,
+          "R5": 0.0005,
+          "R6": 0.0003
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "14:00",
+        "probs": {
+          "R1": 0.0011,
+          "R2": 0.9914,
+          "R3": 0.0008,
+          "R4": 0.0055,
+          "R5": 0.0007,
+          "R6": 0.0005
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "15:00",
+        "probs": {
+          "R1": 0.0025,
+          "R2": 0.9804,
+          "R3": 0.0024,
+          "R4": 0.0107,
+          "R5": 0.0021,
+          "R6": 0.0019
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "16:00",
+        "probs": {
+          "R1": 0.0014,
+          "R2": 0.99,
+          "R3": 0.0014,
+          "R4": 0.0056,
+          "R5": 0.0012,
+          "R6": 0.0005
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "17:00",
+        "probs": {
+          "R1": 0.0032,
+          "R2": 0.9783,
+          "R3": 0.0034,
+          "R4": 0.0112,
+          "R5": 0.003,
+          "R6": 0.001
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "18:00",
+        "probs": {
+          "R1": 0.0097,
+          "R2": 0.9523,
+          "R3": 0.0094,
+          "R4": 0.0183,
+          "R5": 0.0081,
+          "R6": 0.0022
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "19:00",
+        "probs": {
+          "R1": 0.002,
+          "R2": 0.9874,
+          "R3": 0.0021,
+          "R4": 0.0064,
+          "R5": 0.0016,
+          "R6": 0.0005
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "20:00",
+        "probs": {
+          "R1": 0.007,
+          "R2": 0.9487,
+          "R3": 0.007,
+          "R4": 0.0265,
+          "R5": 0.009,
+          "R6": 0.0018
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_thermal",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      }
+    ]
+  },
+  "2026-12-31": {
+    "schema_version": "layer0_router_v1.0",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-12-31",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "layer0_central_brain_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "routing_thresholds": {
+        "thr_r1_route": 0.18,
+        "thr_r5_am_route": 0.34,
+        "thr_front_watch": 0.15,
+        "thr_front_trigger": 0.29,
+        "thr_front_full": 0.65,
+        "thr_r34_blend_start": 0.45,
+        "thr_r34_blend_full": 0.8,
+        "r34_max_blend_weight": 0.85
+      }
+    },
+    "day_decision": {
+      "is_thermal_day": false,
+      "r1_mode": "R1_cold_nw",
+      "max_day_dT_land_sea_c": -0.43,
+      "route_unified_v61": false,
+      "v61_gate_via_r1": false,
+      "v61_gate_via_bifurcation": false,
+      "front_tracker_on": true,
+      "front_trigger_status": "ACTIVE_PROB",
+      "safety_override_active": false,
+      "safety_override_severity": "NONE",
+      "metrics": {
+        "max_p_r1_thermal_w3_w6": 0.0,
+        "max_p_r5_w2_w3": 0.0178,
+        "max_p_r2_w2_w6": 0.9763
+      },
+      "reasons": [
+        "non_thermal_winter_regime",
+        "front_tracker_ACTIVE_PROB(max_P_R2=0.98)"
+      ]
+    },
+    "safety_override_live": {
+      "active": false,
+      "severity": "NONE",
+      "triggers": [],
+      "thermal_guard_applied": false,
+      "diagnostics": {
+        "dp3h_local_hpa": null,
+        "max_abs_dp3h_hpa": 0.0,
+        "vada_wshift_3h_deg": 0.0,
+        "gorg_wshift_3h_deg": 0.0,
+        "p_eff_hpa": null,
+        "csi_obs_1h": null,
+        "radar_vmi_dbz": null
+      }
+    },
+    "windows_3h": [
+      {
+        "block": "W2",
+        "hours": "06-09",
+        "probs": {
+          "R1": 0.0129,
+          "R2": 0.5669,
+          "R3": 0.0172,
+          "R4": 0.3742,
+          "R5": 0.0178,
+          "R6": 0.011
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "p_r1_thermal": 0.0,
+        "p_r1_cold_nw": 0.0129,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 0.8846,
+          "specialist_R3": 0.0046,
+          "specialist_R4": 0.0997,
+          "specialist_R5": 0.0047,
+          "base_calm_R6": 0.0029,
+          "synoptic_nw_winter": 0.0034
+        }
+      },
+      {
+        "block": "W3",
+        "hours": "09-12",
+        "probs": {
+          "R1": 0.0025,
+          "R2": 0.9763,
+          "R3": 0.005,
+          "R4": 0.0108,
+          "R5": 0.0029,
+          "R6": 0.0025
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "p_r1_thermal": 0.0,
+        "p_r1_cold_nw": 0.0025,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W4",
+        "hours": "12-15",
+        "probs": {
+          "R1": 0.0025,
+          "R2": 0.9673,
+          "R3": 0.0073,
+          "R4": 0.016,
+          "R5": 0.0033,
+          "R6": 0.0037
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "p_r1_thermal": 0.0,
+        "p_r1_cold_nw": 0.0025,
+        "front_tracker_on": true,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "frontal_handover_r2",
+        "active_engine": "front_specialist_R2",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 1.0,
+          "specialist_R3": 0.0,
+          "specialist_R4": 0.0,
+          "specialist_R5": 0.0,
+          "base_calm_R6": 0.0,
+          "synoptic_nw_winter": 0.0
+        }
+      },
+      {
+        "block": "W5",
+        "hours": "15-18",
+        "probs": {
+          "R1": 0.016,
+          "R2": 0.2457,
+          "R3": 0.6689,
+          "R4": 0.0419,
+          "R5": 0.0097,
+          "R6": 0.0176
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "p_r1_thermal": 0.0,
+        "p_r1_cold_nw": 0.016,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "specialist_only",
+        "active_engine": "specialist_R3",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 0.2457,
+          "specialist_R3": 0.669,
+          "specialist_R4": 0.0419,
+          "specialist_R5": 0.0097,
+          "base_calm_R6": 0.0176,
+          "synoptic_nw_winter": 0.016
+        }
+      },
+      {
+        "block": "W6",
+        "hours": "18-21",
+        "probs": {
+          "R1": 0.0282,
+          "R2": 0.022,
+          "R3": 0.8904,
+          "R4": 0.0372,
+          "R5": 0.0071,
+          "R6": 0.0152
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "p_r1_thermal": 0.0,
+        "p_r1_cold_nw": 0.0282,
+        "front_tracker_on": false,
+        "safety_override_active": false,
+        "safety_override_severity": "NONE",
+        "transition_mode": "specialist_only",
+        "active_engine": "specialist_R3",
+        "weights": {
+          "unified_v61": 0.0,
+          "front_specialist_R2": 0.022,
+          "specialist_R3": 0.8903,
+          "specialist_R4": 0.0372,
+          "specialist_R5": 0.0071,
+          "base_calm_R6": 0.0152,
+          "synoptic_nw_winter": 0.0282
+        }
+      }
+    ],
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "probs": {
+          "R1": 0.0017,
+          "R2": 0.9454,
+          "R3": 0.0028,
+          "R4": 0.042,
+          "R5": 0.0057,
+          "R6": 0.0024
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "07:00",
+        "probs": {
+          "R1": 0.0017,
+          "R2": 0.9543,
+          "R3": 0.003,
+          "R4": 0.0309,
+          "R5": 0.0085,
+          "R6": 0.0017
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "08:00",
+        "probs": {
+          "R1": 0.0023,
+          "R2": 0.9566,
+          "R3": 0.0024,
+          "R4": 0.0303,
+          "R5": 0.0067,
+          "R6": 0.0017
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "09:00",
+        "probs": {
+          "R1": 0.003,
+          "R2": 0.9582,
+          "R3": 0.002,
+          "R4": 0.0278,
+          "R5": 0.007,
+          "R6": 0.0021
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "10:00",
+        "probs": {
+          "R1": 0.0023,
+          "R2": 0.9817,
+          "R3": 0.0016,
+          "R4": 0.0108,
+          "R5": 0.0028,
+          "R6": 0.0009
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "11:00",
+        "probs": {
+          "R1": 0.0017,
+          "R2": 0.9925,
+          "R3": 0.0014,
+          "R4": 0.0019,
+          "R5": 0.0018,
+          "R6": 0.0007
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "12:00",
+        "probs": {
+          "R1": 0.0017,
+          "R2": 0.9906,
+          "R3": 0.0025,
+          "R4": 0.0022,
+          "R5": 0.0022,
+          "R6": 0.0007
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "13:00",
+        "probs": {
+          "R1": 0.0014,
+          "R2": 0.9916,
+          "R3": 0.0014,
+          "R4": 0.004,
+          "R5": 0.001,
+          "R6": 0.0006
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "14:00",
+        "probs": {
+          "R1": 0.0051,
+          "R2": 0.9546,
+          "R3": 0.018,
+          "R4": 0.0177,
+          "R5": 0.0031,
+          "R6": 0.0015
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "15:00",
+        "probs": {
+          "R1": 0.004,
+          "R2": 0.9652,
+          "R3": 0.0221,
+          "R4": 0.0061,
+          "R5": 0.0016,
+          "R6": 0.0011
+        },
+        "dominant_regime": "R2",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": true,
+        "active_engine": "front_specialist_R2",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 1.0
+      },
+      {
+        "hour_solare": "16:00",
+        "probs": {
+          "R1": 0.0122,
+          "R2": 0.1729,
+          "R3": 0.7831,
+          "R4": 0.0206,
+          "R5": 0.0067,
+          "R6": 0.0045
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": false,
+        "active_engine": "specialist_R3",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 0.1729
+      },
+      {
+        "hour_solare": "17:00",
+        "probs": {
+          "R1": 0.0202,
+          "R2": 0.2053,
+          "R3": 0.7433,
+          "R4": 0.0182,
+          "R5": 0.0076,
+          "R6": 0.0055
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": false,
+        "active_engine": "specialist_R3",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 0.2053
+      },
+      {
+        "hour_solare": "18:00",
+        "probs": {
+          "R1": 0.0206,
+          "R2": 0.2124,
+          "R3": 0.7405,
+          "R4": 0.0151,
+          "R5": 0.0068,
+          "R6": 0.0045
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": false,
+        "active_engine": "specialist_R3",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 0.2124
+      },
+      {
+        "hour_solare": "19:00",
+        "probs": {
+          "R1": 0.0134,
+          "R2": 0.136,
+          "R3": 0.827,
+          "R4": 0.0148,
+          "R5": 0.0057,
+          "R6": 0.0031
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": false,
+        "active_engine": "specialist_R3",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 0.136
+      },
+      {
+        "hour_solare": "20:00",
+        "probs": {
+          "R1": 0.0162,
+          "R2": 0.1315,
+          "R3": 0.8211,
+          "R4": 0.0212,
+          "R5": 0.0062,
+          "R6": 0.0038
+        },
+        "dominant_regime": "R3",
+        "r1_sub": "R1_cold_nw",
+        "front_tracker_on": false,
+        "active_engine": "specialist_R3",
+        "w_unified_v61": 0.0,
+        "w_front_R2": 0.1315
+      }
+    ]
+  }
+}
