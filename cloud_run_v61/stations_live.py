@@ -2,10 +2,12 @@
 Live 15-minute stations & Open-Meteo NWP fetcher for Cloud Run (`Unified v6.1`).
 Timezone: strictly Italian solar time (`Etc/GMT-1`, UTC+1, never CEST).
 """
+import os
 import re
 import logging
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+from urllib.parse import urlencode
 
 import numpy as np
 import pandas as pd
@@ -31,6 +33,28 @@ CFR_SENTINELS = {
 CFR_DETAIL_URL = "https://www.cfr.toscana.it/monitoraggio/dettaglio.php"
 _CFR_ARRAY_RE = re.compile(r'new Array\("[^"]+","([^"]+)","([^"]*)","([^"]*)"\)')
 USER_AGENT = "MeteoModelVada/2.0 (CloudRun Unified v6.1)"
+
+
+def _toscana_get(
+    url: str,
+    params: dict | None = None,
+    timeout: float | tuple[float, float] = (5, 10),
+    session: requests.Session | None = None,
+) -> requests.Response:
+    """Fetch LaMMA/CFR URL via Cloudflare Worker proxy when TOSCANA_PROXY_URL is configured."""
+    target_url = f"{url}?{urlencode(params)}" if params else url
+    proxy_url = os.environ.get("TOSCANA_PROXY_URL", "").strip().rstrip("/")
+    proxy_token = os.environ.get("TOSCANA_PROXY_TOKEN", "").strip()
+    client = session if session is not None else requests
+
+    if proxy_url and proxy_token:
+        return client.get(
+            f"{proxy_url}/",
+            params={"url": target_url},
+            headers={"X-Proxy-Token": proxy_token, "User-Agent": USER_AGENT},
+            timeout=timeout,
+        )
+    return client.get(target_url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
 
 DEFAULT_SUFFIX = {
     "ws_kmh": "vdmk",
@@ -164,7 +188,7 @@ def fetch_vada_lamma_15m(date_str: str) -> dict:
         var_key, suffix = item
         url = f"https://www.lamma.toscana.it/dbmeteo/{STATION_ID}/{day_dt.year}/{STATION_ID}_{date_str}_{suffix}.png"
         try:
-            resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=(5, 10))
+            resp = _toscana_get(url, timeout=(5, 10))
             if resp.status_code == 200 and len(resp.content) >= 800:
                 return var_key, Image.open(BytesIO(resp.content)).convert("RGB")
         except Exception as exc:
@@ -352,7 +376,7 @@ def fetch_cfr_sentinels_15m(date_str: str) -> dict:
         ws_arr = [None] * len(Q_MINS)
         wd_arr = [None] * len(Q_MINS)
         try:
-            r = sess.get(CFR_DETAIL_URL, params={"id": sid, "type": "anemo"}, timeout=12)
+            r = _toscana_get(CFR_DETAIL_URL, params={"id": sid, "type": "anemo"}, timeout=(6, 12), session=sess)
             r.raise_for_status()
             for ts_str, v_str, dir_str in _CFR_ARRAY_RE.findall(r.text):
                 try:
