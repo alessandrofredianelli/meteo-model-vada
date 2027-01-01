@@ -1,0 +1,650 @@
+{
+  "2026-01-09": {
+    "schema_version": "specialist_r3_v1.0",
+    "engine_key": "specialist_R3",
+    "regime": "R3",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-01-09",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "stage_used": "strategic_causal",
+    "model_meta": {
+      "version": "specialist_r3_libeccio_v1.1",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward, blind to 2026)"
+    },
+    "diagnostics": {
+      "r3_hours_count": 13,
+      "peak_ws_kn": 36.8,
+      "peak_wg_kn": 49.5,
+      "peak_hour_solare": "14:00",
+      "sea_state_gust_factor": 1.35,
+      "veering_r3_to_r1_detected": false,
+      "veering_hour_solare": null,
+      "post_frontal_r2_to_r3_detected": true,
+      "post_frontal_signals": {
+        "max_prev_6h_precip_nwmed_mm": 3.2,
+        "max_dp3h_rise_hpa": -0.3,
+        "min_dT850_6h_c": -1.7
+      }
+    },
+    "strategic_hourly_08_20": [
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 22.4,
+        "hw50_kn": 1.6,
+        "hw80_kn": 3.6,
+        "wd_deg": 231,
+        "wg_kn": 30.5,
+        "ws_layer0_blended_kn": 22.4
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 23.8,
+        "hw50_kn": 1.6,
+        "hw80_kn": 3.7,
+        "wd_deg": 227,
+        "wg_kn": 31.4,
+        "ws_layer0_blended_kn": 23.8
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 23.5,
+        "hw50_kn": 1.6,
+        "hw80_kn": 3.7,
+        "wd_deg": 233,
+        "wg_kn": 31.3,
+        "ws_layer0_blended_kn": 23.5
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 23.0,
+        "hw50_kn": 1.6,
+        "hw80_kn": 3.6,
+        "wd_deg": 232,
+        "wg_kn": 31.4,
+        "ws_layer0_blended_kn": 23.0
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 27.5,
+        "hw50_kn": 1.8,
+        "hw80_kn": 3.9,
+        "wd_deg": 247,
+        "wg_kn": 37.0,
+        "ws_layer0_blended_kn": 27.5
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 34.5,
+        "hw50_kn": 2.0,
+        "hw80_kn": 4.4,
+        "wd_deg": 246,
+        "wg_kn": 45.2,
+        "ws_layer0_blended_kn": 34.5
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 36.8,
+        "hw50_kn": 2.0,
+        "hw80_kn": 4.6,
+        "wd_deg": 250,
+        "wg_kn": 49.5,
+        "ws_layer0_blended_kn": 36.8
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 36.2,
+        "hw50_kn": 2.0,
+        "hw80_kn": 4.5,
+        "wd_deg": 251,
+        "wg_kn": 49.3,
+        "ws_layer0_blended_kn": 36.2
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 35.1,
+        "hw50_kn": 2.0,
+        "hw80_kn": 4.5,
+        "wd_deg": 254,
+        "wg_kn": 49.3,
+        "ws_layer0_blended_kn": 35.1
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 34.6,
+        "hw50_kn": 2.0,
+        "hw80_kn": 4.4,
+        "wd_deg": 259,
+        "wg_kn": 47.0,
+        "ws_layer0_blended_kn": 34.6
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 33.4,
+        "hw50_kn": 1.9,
+        "hw80_kn": 4.3,
+        "wd_deg": 260,
+        "wg_kn": 46.1,
+        "ws_layer0_blended_kn": 33.4
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 32.6,
+        "hw50_kn": 1.9,
+        "hw80_kn": 4.3,
+        "wd_deg": 261,
+        "wg_kn": 44.2,
+        "ws_layer0_blended_kn": 32.6
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 30.9,
+        "hw50_kn": 1.9,
+        "hw80_kn": 4.2,
+        "wd_deg": 261,
+        "wg_kn": 42.4,
+        "ws_layer0_blended_kn": 30.9
+      }
+    ],
+    "nowcast_causal": {
+      "issued_from_obs_solare_hm": "08:30",
+      "horizons": [
+        {
+          "horizon_min": 15,
+          "valid_solare_hm": "08:45",
+          "ws_kn": 24.4,
+          "hw50_kn": 0.7,
+          "hw80_kn": 1.5,
+          "wd_deg": 221,
+          "wg_kn": 29.6
+        },
+        {
+          "horizon_min": 30,
+          "valid_solare_hm": "09:00",
+          "ws_kn": 24.7,
+          "hw50_kn": 1.1,
+          "hw80_kn": 2.2,
+          "wd_deg": 224,
+          "wg_kn": 29.7
+        },
+        {
+          "horizon_min": 60,
+          "valid_solare_hm": "09:30",
+          "ws_kn": 24.0,
+          "hw50_kn": 1.5,
+          "hw80_kn": 3.2,
+          "wd_deg": 230,
+          "wg_kn": 30.0
+        },
+        {
+          "horizon_min": 90,
+          "valid_solare_hm": "10:00",
+          "ws_kn": 23.4,
+          "hw50_kn": 1.7,
+          "hw80_kn": 3.4,
+          "wd_deg": 231,
+          "wg_kn": 29.4
+        },
+        {
+          "horizon_min": 120,
+          "valid_solare_hm": "10:30",
+          "ws_kn": 23.2,
+          "hw50_kn": 1.8,
+          "hw80_kn": 3.5,
+          "wd_deg": 233,
+          "wg_kn": 30.0
+        },
+        {
+          "horizon_min": 180,
+          "valid_solare_hm": "11:30",
+          "ws_kn": 25.0,
+          "hw50_kn": 1.8,
+          "hw80_kn": 3.6,
+          "wd_deg": 237,
+          "wg_kn": 32.2
+        },
+        {
+          "horizon_min": 240,
+          "valid_solare_hm": "12:30",
+          "ws_kn": 30.9,
+          "hw50_kn": 2.0,
+          "hw80_kn": 3.9,
+          "wd_deg": 239,
+          "wg_kn": 38.8
+        }
+      ]
+    }
+  },
+  "2026-02-15": {
+    "schema_version": "specialist_r3_v1.0",
+    "engine_key": "specialist_R3",
+    "regime": "R3",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-02-15",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "stage_used": "strategic_causal",
+    "model_meta": {
+      "version": "specialist_r3_libeccio_v1.1",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward, blind to 2026)"
+    },
+    "diagnostics": {
+      "r3_hours_count": 2,
+      "peak_ws_kn": 14.7,
+      "peak_wg_kn": 21.3,
+      "peak_hour_solare": "12:00",
+      "sea_state_gust_factor": 1.37,
+      "veering_r3_to_r1_detected": false,
+      "veering_hour_solare": null,
+      "post_frontal_r2_to_r3_detected": true,
+      "post_frontal_signals": {
+        "max_prev_6h_precip_nwmed_mm": 0.0,
+        "max_dp3h_rise_hpa": 2.6,
+        "min_dT850_6h_c": -1.9
+      }
+    },
+    "strategic_hourly_08_20": [
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 8.3,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.6,
+        "wd_deg": 32,
+        "wg_kn": 12.6,
+        "ws_layer0_blended_kn": 8.3
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 7.3,
+        "hw50_kn": 1.1,
+        "hw80_kn": 2.6,
+        "wd_deg": 27,
+        "wg_kn": 11.4,
+        "ws_layer0_blended_kn": 7.3
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 10.3,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.8,
+        "wd_deg": 22,
+        "wg_kn": 14.6,
+        "ws_layer0_blended_kn": 10.3
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 14.0,
+        "hw50_kn": 1.3,
+        "hw80_kn": 3.0,
+        "wd_deg": 32,
+        "wg_kn": 20.9,
+        "ws_layer0_blended_kn": 14.0
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 14.7,
+        "hw50_kn": 1.4,
+        "hw80_kn": 3.1,
+        "wd_deg": 29,
+        "wg_kn": 21.3,
+        "ws_layer0_blended_kn": 14.7
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 13.9,
+        "hw50_kn": 1.3,
+        "hw80_kn": 3.0,
+        "wd_deg": 34,
+        "wg_kn": 20.5,
+        "ws_layer0_blended_kn": 13.9
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 12.4,
+        "hw50_kn": 1.3,
+        "hw80_kn": 2.9,
+        "wd_deg": 358,
+        "wg_kn": 18.9,
+        "ws_layer0_blended_kn": 12.4
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 10.3,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.8,
+        "wd_deg": 344,
+        "wg_kn": 16.1,
+        "ws_layer0_blended_kn": 10.3
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 9.5,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 298,
+        "wg_kn": 14.5,
+        "ws_layer0_blended_kn": 9.5
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 9.0,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 282,
+        "wg_kn": 13.2,
+        "ws_layer0_blended_kn": 9.0
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 9.5,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 277,
+        "wg_kn": 12.6,
+        "ws_layer0_blended_kn": 9.5
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 9.4,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 259,
+        "wg_kn": 12.3,
+        "ws_layer0_blended_kn": 9.4
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 8.7,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 262,
+        "wg_kn": 12.5,
+        "ws_layer0_blended_kn": 8.7
+      }
+    ],
+    "nowcast_causal": {
+      "issued_from_obs_solare_hm": "08:30",
+      "horizons": [
+        {
+          "horizon_min": 15,
+          "valid_solare_hm": "08:45",
+          "ws_kn": 5.8,
+          "hw50_kn": 0.7,
+          "hw80_kn": 1.5,
+          "wd_deg": 40,
+          "wg_kn": 7.8
+        },
+        {
+          "horizon_min": 30,
+          "valid_solare_hm": "09:00",
+          "ws_kn": 5.8,
+          "hw50_kn": 1.1,
+          "hw80_kn": 2.2,
+          "wd_deg": 39,
+          "wg_kn": 8.2
+        },
+        {
+          "horizon_min": 60,
+          "valid_solare_hm": "09:30",
+          "ws_kn": 7.5,
+          "hw50_kn": 1.3,
+          "hw80_kn": 2.6,
+          "wd_deg": 34,
+          "wg_kn": 9.8
+        },
+        {
+          "horizon_min": 90,
+          "valid_solare_hm": "10:00",
+          "ws_kn": 9.4,
+          "hw50_kn": 1.4,
+          "hw80_kn": 2.9,
+          "wd_deg": 28,
+          "wg_kn": 11.6
+        },
+        {
+          "horizon_min": 120,
+          "valid_solare_hm": "10:30",
+          "ws_kn": 11.6,
+          "hw50_kn": 1.5,
+          "hw80_kn": 3.0,
+          "wd_deg": 32,
+          "wg_kn": 15.7
+        },
+        {
+          "horizon_min": 180,
+          "valid_solare_hm": "11:30",
+          "ws_kn": 14.0,
+          "hw50_kn": 1.6,
+          "hw80_kn": 3.2,
+          "wd_deg": 33,
+          "wg_kn": 18.8
+        },
+        {
+          "horizon_min": 240,
+          "valid_solare_hm": "12:30",
+          "ws_kn": 14.2,
+          "hw50_kn": 1.6,
+          "hw80_kn": 3.2,
+          "wd_deg": 25,
+          "wg_kn": 19.2
+        }
+      ]
+    }
+  },
+  "2026-05-02": {
+    "schema_version": "specialist_r3_v1.0",
+    "engine_key": "specialist_R3",
+    "regime": "R3",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-05-02",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "stage_used": "strategic_causal",
+    "model_meta": {
+      "version": "specialist_r3_libeccio_v1.1",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward, blind to 2026)"
+    },
+    "diagnostics": {
+      "r3_hours_count": 1,
+      "peak_ws_kn": 18.1,
+      "peak_wg_kn": 21.4,
+      "peak_hour_solare": "16:00",
+      "sea_state_gust_factor": 1.43,
+      "veering_r3_to_r1_detected": true,
+      "veering_hour_solare": "11:00",
+      "post_frontal_r2_to_r3_detected": false,
+      "post_frontal_signals": {
+        "max_prev_6h_precip_nwmed_mm": 0.0,
+        "max_dp3h_rise_hpa": 0.2,
+        "min_dT850_6h_c": -0.9
+      }
+    },
+    "strategic_hourly_08_20": [
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 3.7,
+        "hw50_kn": 1.0,
+        "hw80_kn": 2.3,
+        "wd_deg": 103,
+        "wg_kn": 5.9,
+        "ws_layer0_blended_kn": 3.5
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 5.5,
+        "hw50_kn": 1.1,
+        "hw80_kn": 2.4,
+        "wd_deg": 194,
+        "wg_kn": 7.7,
+        "ws_layer0_blended_kn": 4.4
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 7.1,
+        "hw50_kn": 1.1,
+        "hw80_kn": 2.5,
+        "wd_deg": 267,
+        "wg_kn": 10.2,
+        "ws_layer0_blended_kn": 6.7
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 7.5,
+        "hw50_kn": 1.1,
+        "hw80_kn": 2.6,
+        "wd_deg": 277,
+        "wg_kn": 10.9,
+        "ws_layer0_blended_kn": 7.7
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 8.7,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.7,
+        "wd_deg": 286,
+        "wg_kn": 12.0,
+        "ws_layer0_blended_kn": 10.1
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 14.3,
+        "hw50_kn": 1.4,
+        "hw80_kn": 3.0,
+        "wd_deg": 297,
+        "wg_kn": 17.0,
+        "ws_layer0_blended_kn": 13.7
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 16.0,
+        "hw50_kn": 1.4,
+        "hw80_kn": 3.1,
+        "wd_deg": 298,
+        "wg_kn": 19.5,
+        "ws_layer0_blended_kn": 15.8
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 17.9,
+        "hw50_kn": 1.5,
+        "hw80_kn": 3.3,
+        "wd_deg": 300,
+        "wg_kn": 20.7,
+        "ws_layer0_blended_kn": 17.3
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 18.1,
+        "hw50_kn": 1.5,
+        "hw80_kn": 3.3,
+        "wd_deg": 305,
+        "wg_kn": 21.4,
+        "ws_layer0_blended_kn": 18.8
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 16.5,
+        "hw50_kn": 1.4,
+        "hw80_kn": 3.2,
+        "wd_deg": 307,
+        "wg_kn": 20.1,
+        "ws_layer0_blended_kn": 17.9
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 14.8,
+        "hw50_kn": 1.4,
+        "hw80_kn": 3.1,
+        "wd_deg": 311,
+        "wg_kn": 18.2,
+        "ws_layer0_blended_kn": 16.0
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 10.6,
+        "hw50_kn": 1.2,
+        "hw80_kn": 2.8,
+        "wd_deg": 317,
+        "wg_kn": 14.5,
+        "ws_layer0_blended_kn": 12.4
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 7.2,
+        "hw50_kn": 1.1,
+        "hw80_kn": 2.5,
+        "wd_deg": 318,
+        "wg_kn": 10.1,
+        "ws_layer0_blended_kn": 7.6
+      }
+    ],
+    "nowcast_causal": {
+      "issued_from_obs_solare_hm": "08:30",
+      "horizons": [
+        {
+          "horizon_min": 15,
+          "valid_solare_hm": "08:45",
+          "ws_kn": 3.3,
+          "hw50_kn": 0.7,
+          "hw80_kn": 1.5,
+          "wd_deg": 129,
+          "wg_kn": 4.4
+        },
+        {
+          "horizon_min": 30,
+          "valid_solare_hm": "09:00",
+          "ws_kn": 3.9,
+          "hw50_kn": 1.1,
+          "hw80_kn": 2.2,
+          "wd_deg": 146,
+          "wg_kn": 5.1
+        },
+        {
+          "horizon_min": 60,
+          "valid_solare_hm": "09:30",
+          "ws_kn": 5.3,
+          "hw50_kn": 1.2,
+          "hw80_kn": 2.6,
+          "wd_deg": 221,
+          "wg_kn": 6.5
+        },
+        {
+          "horizon_min": 90,
+          "valid_solare_hm": "10:00",
+          "ws_kn": 6.3,
+          "hw50_kn": 1.4,
+          "hw80_kn": 2.8,
+          "wd_deg": 235,
+          "wg_kn": 8.6
+        },
+        {
+          "horizon_min": 120,
+          "valid_solare_hm": "10:30",
+          "ws_kn": 6.9,
+          "hw50_kn": 1.4,
+          "hw80_kn": 2.8,
+          "wd_deg": 251,
+          "wg_kn": 9.9
+        },
+        {
+          "horizon_min": 180,
+          "valid_solare_hm": "11:30",
+          "ws_kn": 7.9,
+          "hw50_kn": 1.4,
+          "hw80_kn": 2.9,
+          "wd_deg": 271,
+          "wg_kn": 10.6
+        },
+        {
+          "horizon_min": 240,
+          "valid_solare_hm": "12:30",
+          "ws_kn": 11.5,
+          "hw50_kn": 1.5,
+          "hw80_kn": 3.0,
+          "wd_deg": 282,
+          "wg_kn": 13.2
+        }
+      ]
+    }
+  }
+}
