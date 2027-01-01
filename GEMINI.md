@@ -17,3 +17,9 @@ Queste regole definiscono i vincoli operativi e di validazione per il progetto *
 
 ## 4. Divieto di Decisioni Silenziose
 - Esplicita sempre eventuali assunzioni, soglie o parametri prima di modificare gli script.
+
+## 5. Coordinamento Multi-Chat (Branch & Handoff)
+- Ogni macro-task operativo (Livello 2) lavora su un branch dedicato `task/TXX-nome-task`, mai direttamente su `main`.
+- Al completamento o a un checkpoint di prototipo, salva un report sintetico in `docs/handoffs/TXX.md` (scelte, file toccati, metriche vs baseline, dubbi aperti) e chiedi conferma prima di `git push`.
+- Non modificare `src/` o `cloud_run_v61/` in produzione senza esplicita validazione della chat di regia (`docs/TASKS.md`).
+
