@@ -1,0 +1,943 @@
+{
+  "coverage": {
+    "n_windows_3h_all24h": 5254,
+    "n_windows_3h_daytime": 3282,
+    "n_days_valid_any": 658,
+    "n_days_complete_daytime": 654,
+    "agree_1h_vs_3h_pct": 88.7
+  },
+  "seasonal_daytime_pct": {
+    "DJF": {
+      "R1": 3.1,
+      "R2": 26.6,
+      "R3": 5.0,
+      "R4": 9.9,
+      "R5": 34.7,
+      "R6": 20.7
+    },
+    "MAM": {
+      "R1": 22.2,
+      "R2": 18.9,
+      "R3": 7.7,
+      "R4": 7.3,
+      "R5": 18.9,
+      "R6": 25.0
+    },
+    "JJA": {
+      "R1": 38.3,
+      "R2": 4.9,
+      "R3": 13.5,
+      "R4": 12.1,
+      "R5": 7.5,
+      "R6": 23.7
+    },
+    "SON": {
+      "R1": 15.6,
+      "R2": 15.2,
+      "R3": 7.7,
+      "R4": 10.9,
+      "R5": 26.2,
+      "R6": 24.5
+    }
+  },
+  "seasonal_all24h_pct": {
+    "DJF": {
+      "R1": 2.4,
+      "R2": 25.8,
+      "R3": 5.2,
+      "R4": 7.8,
+      "R5": 37.9,
+      "R6": 20.8
+    },
+    "MAM": {
+      "R1": 14.7,
+      "R2": 18.2,
+      "R3": 5.6,
+      "R4": 5.3,
+      "R5": 23.0,
+      "R6": 33.1
+    },
+    "JJA": {
+      "R1": 25.9,
+      "R2": 5.2,
+      "R3": 10.0,
+      "R4": 9.5,
+      "R5": 13.1,
+      "R6": 36.3
+    },
+    "SON": {
+      "R1": 10.4,
+      "R2": 14.3,
+      "R3": 7.9,
+      "R4": 7.9,
+      "R5": 29.7,
+      "R6": 29.8
+    }
+  },
+  "diurnal_pct": {
+    "W0": {
+      "R1": 2.1,
+      "R2": 15.3,
+      "R3": 4.9,
+      "R4": 2.4,
+      "R5": 29.9,
+      "R6": 45.3
+    },
+    "W1": {
+      "R1": 1.5,
+      "R2": 14.8,
+      "R3": 4.4,
+      "R4": 1.4,
+      "R5": 37.4,
+      "R6": 40.5
+    },
+    "W2": {
+      "R1": 0.9,
+      "R2": 14.8,
+      "R3": 3.2,
+      "R4": 4.4,
+      "R5": 36.1,
+      "R6": 40.5
+    },
+    "W3": {
+      "R1": 11.1,
+      "R2": 16.9,
+      "R3": 10.7,
+      "R4": 13.9,
+      "R5": 22.9,
+      "R6": 24.4
+    },
+    "W4": {
+      "R1": 28.9,
+      "R2": 16.6,
+      "R3": 14.9,
+      "R4": 12.8,
+      "R5": 14.0,
+      "R6": 12.8
+    },
+    "W5": {
+      "R1": 35.9,
+      "R2": 16.7,
+      "R3": 8.7,
+      "R4": 9.7,
+      "R5": 12.2,
+      "R6": 16.7
+    },
+    "W6": {
+      "R1": 27.9,
+      "R2": 14.6,
+      "R3": 6.1,
+      "R4": 9.1,
+      "R5": 19.0,
+      "R6": 23.3
+    },
+    "W7": {
+      "R1": 4.9,
+      "R2": 13.9,
+      "R3": 5.0,
+      "R4": 7.2,
+      "R5": 28.6,
+      "R6": 40.5
+    }
+  },
+  "r1_thermal_vs_cold_daytime": {
+    "DJF": {
+      "R1_cold_nw": 22,
+      "R1_thermal": 1
+    },
+    "MAM": {
+      "R1_cold_nw": 13,
+      "R1_thermal": 191
+    },
+    "JJA": {
+      "R1_cold_nw": 0,
+      "R1_thermal": 352
+    },
+    "SON": {
+      "R1_cold_nw": 7,
+      "R1_thermal": 102
+    }
+  },
+  "r2_phases_24h": {
+    "passaggio": 445,
+    "prefrontale": 187,
+    "post_frontale": 180
+  },
+  "r2_triggers_24h": {
+    "R2a_precip": 535,
+    "R2b_baric": 229,
+    "R2c_shift": 99,
+    "R2d_low": 245
+  },
+  "synoptic_signatures_daytime_median": {
+    "R1": {
+      "ws_obs_mean": 10.42,
+      "wd_obs_vec": 298.44,
+      "mslp_vada": 1016.47,
+      "dP_NS_syn": -0.5,
+      "dP_EW_syn": -0.87,
+      "dP_padana_tir": -0.19,
+      "dP_nw_se": 1.08,
+      "dT_land_sea": 4.0,
+      "ws925_vada": 6.56,
+      "t850_anom": 1.06,
+      "lapse_925_850": 5.03,
+      "z500_anom": 27.76,
+      "precip_vada_3h": 0.0,
+      "cape_nwmed_max": 445.0,
+      "csi_obs": 0.87
+    },
+    "R2": {
+      "ws_obs_mean": 13.2,
+      "wd_obs_vec": 154.01,
+      "mslp_vada": 1008.73,
+      "dP_NS_syn": -0.33,
+      "dP_EW_syn": -0.27,
+      "dP_padana_tir": 0.48,
+      "dP_nw_se": -0.83,
+      "dT_land_sea": -1.03,
+      "ws925_vada": 18.2,
+      "t850_anom": -0.57,
+      "lapse_925_850": 4.53,
+      "z500_anom": -72.67,
+      "precip_vada_3h": 1.0,
+      "cape_nwmed_max": 170.0,
+      "csi_obs": 0.42
+    },
+    "R3": {
+      "ws_obs_mean": 9.07,
+      "wd_obs_vec": 254.92,
+      "mslp_vada": 1014.55,
+      "dP_NS_syn": -1.37,
+      "dP_EW_syn": -1.4,
+      "dP_padana_tir": -0.63,
+      "dP_nw_se": 0.57,
+      "dT_land_sea": 2.33,
+      "ws925_vada": 10.99,
+      "t850_anom": -1.15,
+      "lapse_925_850": 4.8,
+      "z500_anom": -17.83,
+      "precip_vada_3h": 0.0,
+      "cape_nwmed_max": 340.0,
+      "csi_obs": 0.89
+    },
+    "R4": {
+      "ws_obs_mean": 11.27,
+      "wd_obs_vec": 165.76,
+      "mslp_vada": 1015.38,
+      "dP_NS_syn": -0.07,
+      "dP_EW_syn": 0.82,
+      "dP_padana_tir": -0.59,
+      "dP_nw_se": -2.33,
+      "dT_land_sea": 0.88,
+      "ws925_vada": 12.17,
+      "t850_anom": 0.42,
+      "lapse_925_850": 4.13,
+      "z500_anom": 18.7,
+      "precip_vada_3h": 0.0,
+      "cape_nwmed_max": 175.0,
+      "csi_obs": 0.75
+    },
+    "R5": {
+      "ws_obs_mean": 9.63,
+      "wd_obs_vec": 48.13,
+      "mslp_vada": 1017.15,
+      "dP_NS_syn": 2.93,
+      "dP_EW_syn": 2.07,
+      "dP_padana_tir": 2.34,
+      "dP_nw_se": 0.9,
+      "dT_land_sea": -2.97,
+      "ws925_vada": 13.71,
+      "t850_anom": -1.08,
+      "lapse_925_850": 4.6,
+      "z500_anom": -7.21,
+      "precip_vada_3h": 0.0,
+      "cape_nwmed_max": 20.0,
+      "csi_obs": 0.83
+    },
+    "R6": {
+      "ws_obs_mean": 4.46,
+      "wd_obs_vec": 130.73,
+      "mslp_vada": 1018.07,
+      "dP_NS_syn": 0.33,
+      "dP_EW_syn": 0.37,
+      "dP_padana_tir": 0.28,
+      "dP_nw_se": -0.23,
+      "dT_land_sea": -1.37,
+      "ws925_vada": 6.39,
+      "t850_anom": 0.89,
+      "lapse_925_850": 4.37,
+      "z500_anom": 40.56,
+      "precip_vada_3h": 0.0,
+      "cape_nwmed_max": 60.0,
+      "csi_obs": 0.89
+    }
+  },
+  "synoptic_separability_blind_2026": {
+    "train_n_2025": 2920,
+    "test_n_2026": 2334,
+    "n_synoptic_features": 58,
+    "test_acc_all24h": 0.739,
+    "test_macro_f1_all24h": 0.689,
+    "test_acc_daytime": 0.724,
+    "test_macro_f1_daytime": 0.682,
+    "ovr_roc_auc_all24h": {
+      "R1": 0.957,
+      "R2": 0.982,
+      "R3": 0.926,
+      "R4": 0.948,
+      "R5": 0.924,
+      "R6": 0.92
+    },
+    "ovr_roc_auc_daytime": {
+      "R1": 0.942,
+      "R2": 0.983,
+      "R3": 0.894,
+      "R4": 0.939,
+      "R5": 0.948,
+      "R6": 0.915
+    }
+  },
+  "hybrid_days": {
+    "n_days_complete_daytime": 654,
+    "hybrid_any_pct": 82.4,
+    "hybrid_active_pct": 55.5,
+    "by_season": {
+      "DJF": {
+        "n_days": 148,
+        "hybrid_any_pct": 72.3,
+        "hybrid_active_pct": 53.4,
+        "days_with_r2_pct": 48.6,
+        "mean_regimes_day": 1.97
+      },
+      "MAM": {
+        "n_days": 184,
+        "hybrid_any_pct": 79.3,
+        "hybrid_active_pct": 50.5,
+        "days_with_r2_pct": 32.6,
+        "mean_regimes_day": 2.18
+      },
+      "JJA": {
+        "n_days": 183,
+        "hybrid_any_pct": 92.9,
+        "hybrid_active_pct": 56.3,
+        "days_with_r2_pct": 12.0,
+        "mean_regimes_day": 2.44
+      },
+      "SON": {
+        "n_days": 139,
+        "hybrid_any_pct": 83.5,
+        "hybrid_active_pct": 63.3,
+        "days_with_r2_pct": 32.4,
+        "mean_regimes_day": 2.38
+      }
+    },
+    "top_sequences_active": {
+      "R1": 97,
+      "R5": 79,
+      "R3->R1": 46,
+      "R2": 42,
+      "R5->R1": 29,
+      "R4": 28,
+      "R5->R4": 25,
+      "R6_only": 25,
+      "R5->R2": 20,
+      "R3": 20,
+      "R5->R3->R1": 17,
+      "R5->R2->R5": 15,
+      "R5->R1->R5": 14,
+      "R2->R5": 13,
+      "R4->R2": 11
+    },
+    "top_frontal_chains": {
+      "R5->R2": 20,
+      "R5->R2->R5": 15,
+      "R2->R5": 13,
+      "R4->R2": 11,
+      "R2->R3": 8,
+      "R2->R5->R2": 7,
+      "R2->R3->R2": 5,
+      "R5->R4->R2": 5,
+      "R1->R2": 5,
+      "R2->R1": 4,
+      "R2->R5->R2->R5": 3,
+      "R2->R4->R2": 3
+    },
+    "transition_matrix_daytime_pct": {
+      "R1": {
+        "R1": 79.9,
+        "R2": 3.0,
+        "R3": 2.2,
+        "R4": 0.4,
+        "R5": 4.6,
+        "R6": 9.9
+      },
+      "R2": {
+        "R1": 4.9,
+        "R2": 68.1,
+        "R3": 8.0,
+        "R4": 4.0,
+        "R5": 10.3,
+        "R6": 4.7
+      },
+      "R3": {
+        "R1": 35.5,
+        "R2": 8.2,
+        "R3": 38.4,
+        "R4": 3.7,
+        "R5": 0.4,
+        "R6": 13.9
+      },
+      "R4": {
+        "R1": 3.0,
+        "R2": 12.7,
+        "R3": 9.0,
+        "R4": 63.1,
+        "R5": 4.1,
+        "R6": 8.2
+      },
+      "R5": {
+        "R1": 7.0,
+        "R2": 9.4,
+        "R3": 3.6,
+        "R4": 9.4,
+        "R5": 59.5,
+        "R6": 11.2
+      },
+      "R6": {
+        "R1": 19.7,
+        "R2": 2.3,
+        "R3": 13.1,
+        "R4": 8.1,
+        "R5": 5.5,
+        "R6": 51.3
+      }
+    }
+  },
+  "unified_v61_overlap": {
+    "n_days_apr_oct_2025_2026": 414,
+    "crosstab_v61_obs_vs_pm_dom": {
+      "altri_regimi": {
+        "R1": 13,
+        "R2": 38,
+        "R3": 46,
+        "R4": 40,
+        "R5": 3,
+        "R6": 29
+      },
+      "maestrale_debole": {
+        "R1": 100,
+        "R2": 4,
+        "R3": 4,
+        "R4": 0,
+        "R5": 0,
+        "R6": 2
+      },
+      "maestrale_forte": {
+        "R1": 73,
+        "R2": 5,
+        "R3": 1,
+        "R4": 0,
+        "R5": 0,
+        "R6": 0
+      },
+      "maestrale_rotazione": {
+        "R1": 27,
+        "R2": 3,
+        "R3": 0,
+        "R4": 0,
+        "R5": 1,
+        "R6": 0
+      },
+      "no_rotazione": {
+        "R1": 0,
+        "R2": 9,
+        "R3": 0,
+        "R4": 0,
+        "R5": 16,
+        "R6": 0
+      }
+    },
+    "crosstab_v61_live1130_vs_pm_dom": {
+      "altri_regimi": {
+        "R1": 46,
+        "R2": 15,
+        "R3": 22,
+        "R4": 6,
+        "R5": 2,
+        "R6": 8
+      },
+      "maestrale_debole": {
+        "R1": 149,
+        "R2": 39,
+        "R3": 28,
+        "R4": 34,
+        "R5": 2,
+        "R6": 23
+      },
+      "maestrale_forte": {
+        "R1": 10,
+        "R2": 0,
+        "R3": 0,
+        "R4": 0,
+        "R5": 0,
+        "R6": 0
+      },
+      "maestrale_rotazione": {
+        "R1": 8,
+        "R2": 5,
+        "R3": 1,
+        "R4": 0,
+        "R5": 14,
+        "R6": 0
+      },
+      "no_rotazione": {
+        "R1": 0,
+        "R2": 0,
+        "R3": 0,
+        "R4": 0,
+        "R5": 2,
+        "R6": 0
+      }
+    },
+    "obs_maestrale_3cls_n": 220,
+    "obs_maestrale_3cls_has_r1_pm_pct": 93.6,
+    "obs_maestrale_3cls_has_r1_day_pct": 98.2,
+    "obs_maestrale_3cls_route_v61_pct": 99.1,
+    "obs_no_rotazione_n": 25,
+    "obs_no_rotazione_has_r5_am_pct": 80.0,
+    "obs_no_rotazione_pm_r5_pct": 64.0,
+    "obs_no_rotazione_route_v61_pct": 80.0,
+    "obs_altri_regimi_n": 169,
+    "obs_altri_regimi_pm_dist": {
+      "R1": 13,
+      "R2": 38,
+      "R3": 46,
+      "R4": 40,
+      "R5": 3,
+      "R6": 29
+    },
+    "live_om_only_maestrale_3cls_n": 313,
+    "live_om_only_maestrale_3cls_has_r1_day_pct": 60.1,
+    "live_om_only_maestrale_3cls_route_v61_pct": 77.6
+  },
+  "june_2026_16_days": [
+    {
+      "date": "2026-06-01",
+      "W2": "R4",
+      "W3": "R3",
+      "W4": "R3",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "altri_regimi",
+      "v61_p_maes_tot_11": 51,
+      "ws_pm_max": 15.006479481641431,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-04",
+      "W2": "R6",
+      "W3": "R6",
+      "W4": "R3",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_debole",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 82,
+      "ws_pm_max": 13.89848812095029,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-05",
+      "W2": "R4",
+      "W3": "R3",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_debole",
+      "v61_cls_11": "altri_regimi",
+      "v61_p_maes_tot_11": 35,
+      "ws_pm_max": 14.209503239740785,
+      "nota": "maestrale discreto"
+    },
+    {
+      "date": "2026-06-06",
+      "W2": "R5",
+      "W3": "R1",
+      "W4": "R3",
+      "W5": "R3",
+      "W6": "R1",
+      "v61_obs_cls": "altri_regimi",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 80,
+      "ws_pm_max": 12.304535637148998,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-07",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 84,
+      "ws_pm_max": 15.473002159827177,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-11",
+      "W2": "R5",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 83,
+      "ws_pm_max": 19.380129589632784,
+      "nota": "maestrale discreto"
+    },
+    {
+      "date": "2026-06-12",
+      "W2": "R5",
+      "W3": "R4",
+      "W4": "R3",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_rotazione",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 54,
+      "ws_pm_max": 14.714902807775342,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-14",
+      "W2": "R6",
+      "W3": "R6",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 71,
+      "ws_pm_max": 17.41684665226778,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-20",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 86,
+      "ws_pm_max": 13.6069114470842,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-21",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_debole",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 85,
+      "ws_pm_max": 14.77321814254856,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-22",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 92,
+      "ws_pm_max": 26.377969762418942,
+      "nota": "maestrale forte discontinuo"
+    },
+    {
+      "date": "2026-06-23",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 92,
+      "ws_pm_max": 18.95248380129585,
+      "nota": "maestrale discreto"
+    },
+    {
+      "date": "2026-06-25",
+      "W2": "R6",
+      "W3": "R3",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "altri_regimi",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 84,
+      "ws_pm_max": 20.041036717062585,
+      "nota": "maestrale debole in crescendo -> discreto"
+    },
+    {
+      "date": "2026-06-26",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 81,
+      "ws_pm_max": 15.589632829373612,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-27",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 87,
+      "ws_pm_max": 17.105831533477282,
+      "nota": "maestrale debole"
+    },
+    {
+      "date": "2026-06-29",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_maes_tot_11": 87,
+      "ws_pm_max": 18.116630669546392,
+      "nota": "maestrale forte"
+    }
+  ],
+  "sample_days_8": [
+    {
+      "date": "2026-05-02",
+      "W2": "R6",
+      "W3": "R3",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R6->R3->R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 81,
+      "ws_pm_max": 20.235421166306647
+    },
+    {
+      "date": "2026-05-07",
+      "W2": "R6",
+      "W3": "R6",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R6->R1",
+      "v61_obs_cls": "maestrale_debole",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 76,
+      "ws_pm_max": 13.89848812095029
+    },
+    {
+      "date": "2026-05-08",
+      "W2": "R5",
+      "W3": "R5",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R5->R1",
+      "v61_obs_cls": "maestrale_rotazione",
+      "v61_cls_11": "maestrale_rotazione",
+      "v61_p_v61scope_11": 82,
+      "ws_pm_max": 18.058315334773173
+    },
+    {
+      "date": "2026-05-17",
+      "W2": "R5",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R5->R1",
+      "v61_obs_cls": "maestrale_debole",
+      "v61_cls_11": "maestrale_forte",
+      "v61_p_v61scope_11": 85,
+      "ws_pm_max": 14.96760259179262
+    },
+    {
+      "date": "2026-05-18",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R6->R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 83,
+      "ws_pm_max": 15.978401727861733
+    },
+    {
+      "date": "2026-06-22",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R6->R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 92,
+      "ws_pm_max": 26.377969762418942
+    },
+    {
+      "date": "2026-07-31",
+      "W2": "R6",
+      "W3": "R1",
+      "W4": "R1",
+      "W5": "R1",
+      "W6": "R1",
+      "seq_day": "R6->R1",
+      "v61_obs_cls": "maestrale_forte",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 86,
+      "ws_pm_max": 21.809935205183532
+    },
+    {
+      "date": "2026-10-08",
+      "W2": "R2",
+      "W3": "R2",
+      "W4": "R2",
+      "W5": "R2",
+      "W6": "R2",
+      "seq_day": "R2",
+      "v61_obs_cls": "altri_regimi",
+      "v61_cls_11": "maestrale_debole",
+      "v61_p_v61scope_11": 60,
+      "ws_pm_max": 22.801295896328238
+    }
+  ],
+  "extra_diagnostic_days": [
+    {
+      "date": "2026-04-22",
+      "note": "no_rotazione Grecale forte puro (sim_scenario_reale)",
+      "windows": {
+        "W2": "R5",
+        "W3": "R5",
+        "W4": "R5",
+        "W5": "R5",
+        "W6": "R5"
+      },
+      "v61_obs_cls": "no_rotazione",
+      "v61_cls_11": "maestrale_rotazione"
+    },
+    {
+      "date": "2026-07-03",
+      "note": "Regime A inversione Grecale -> Maestrale 31kn",
+      "windows": {
+        "W2": "R5",
+        "W3": "R5",
+        "W4": "R5",
+        "W5": "R1(R1_thermal",
+        "W6": "R1(R1_thermal"
+      },
+      "v61_obs_cls": "maestrale_rotazione",
+      "v61_cls_11": "maestrale_rotazione"
+    },
+    {
+      "date": "2026-12-31",
+      "note": "Fronte attivo validato T01 (Front Dynamics Tracker)",
+      "windows": {
+        "W2": "MISSING",
+        "W3": "R2(passaggio",
+        "W4": "R2(passaggio",
+        "W5": "MISSING",
+        "W6": "MISSING"
+      },
+      "v61_obs_cls": "out_of_season/live",
+      "v61_cls_11": "out_of_season/live"
+    }
+  ],
+  "threshold_sensitivity": [
+    {
+      "scenario": "baseline",
+      "agree_with_baseline_pct": 100.0,
+      "shares_pct": {
+        "R1": 14.2,
+        "R2": 15.5,
+        "R3": 7.2,
+        "R4": 7.6,
+        "R5": 25.0,
+        "R6": 30.5
+      }
+    },
+    {
+      "scenario": "r6_calm_5.0kn",
+      "agree_with_baseline_pct": 91.8,
+      "shares_pct": {
+        "R1": 15.0,
+        "R2": 15.5,
+        "R3": 8.5,
+        "R4": 8.1,
+        "R5": 30.6,
+        "R6": 22.3
+      }
+    },
+    {
+      "scenario": "r6_calm_7.0kn",
+      "agree_with_baseline_pct": 92.8,
+      "shares_pct": {
+        "R1": 13.0,
+        "R2": 15.5,
+        "R3": 6.2,
+        "R4": 7.0,
+        "R5": 20.5,
+        "R6": 37.7
+      }
+    },
+    {
+      "scenario": "r2_precip_1.0mm",
+      "agree_with_baseline_pct": 98.4,
+      "shares_pct": {
+        "R1": 14.0,
+        "R2": 17.0,
+        "R3": 7.0,
+        "R4": 7.3,
+        "R5": 24.5,
+        "R6": 30.2
+      }
+    },
+    {
+      "scenario": "r2_precip_2.5mm",
+      "agree_with_baseline_pct": 98.7,
+      "shares_pct": {
+        "R1": 14.3,
+        "R2": 14.2,
+        "R3": 7.4,
+        "R4": 7.8,
+        "R5": 25.7,
+        "R6": 30.7
+      }
+    }
+  ]
+}
