@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "meteo-vada-live-2027",
+    "production": "meteo-vada-live-2027"
+  }
+}

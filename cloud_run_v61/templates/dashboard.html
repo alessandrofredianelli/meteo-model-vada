@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vento Vada Live — Unified v6.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #7c3aed; --secondary: #f1f5f9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120; --card: #111827; --fg: #f1f5f9; --muted: #94a3b8;
+        --border: #1e293b; --primary: #8b5cf6; --secondary: #1e293b;
+      }
+    }
+    body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, sans-serif; }
+    canvas { display: block; width: 100%; }
+  </style>
+</head>
+<body class="p-3 sm:p-4 max-w-[1440px] mx-auto">
+  <div class="space-y-3">
+
+    <!-- 1. COMPACT TOP BAR -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-extrabold text-sm tracking-tight">🌊 Vento Vada Live</span>
+        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--primary)] font-bold">Unified v6.1</span>
+        <select id="selDate" class="bg-[var(--bg)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs font-mono font-semibold"></select>
+        <button id="btnRefresh" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--border)] hover:opacity-85 cursor-pointer flex items-center gap-1">
+          <span id="refSpin">↻</span><span>Aggiorna ora</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="feedChips" class="flex flex-wrap items-center gap-1 font-mono text-[10px]"></span>
+        <span id="clockBadge" class="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-[var(--secondary)]">—</span>
+      </div>
+    </header>
+
+    <!-- 2. STATUS BAR: 5 KEY DECISION KPIs -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Scenari</span>
+          <span id="cpBadge" class="text-[10px] font-mono text-[var(--muted)]"></span>
+        </div>
+        <div id="kpiScenarios" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Picco previsto</span>
+        <div id="kpiPeak" class="text-xl sm:text-2xl font-extrabold font-mono leading-tight my-1">—</div>
+        <div id="kpiPeakSub" class="text-[11px] text-[var(--muted)]">—</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Rotazione</span>
+        <div id="kpiRot" class="text-xl sm:text-2xl font-extrabold font-mono leading-tight my-1">—</div>
+        <div id="kpiRotSub" class="text-[11px] text-[var(--muted)]">—</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Finestra utile</span>
+        <div id="kpiWin" class="text-xl sm:text-2xl font-extrabold font-mono leading-tight my-1">—</div>
+        <div id="kpiWinSub" class="text-[11px] text-[var(--muted)]">—</div>
+      </div>
+
+      <div class="col-span-2 md:col-span-1 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Prossimo step</span>
+        <div id="kpiNext" class="text-xs font-bold leading-snug my-1">—</div>
+        <div id="kpiNextSub" class="text-[11px] text-[var(--muted)] leading-snug">—</div>
+      </div>
+    </section>
+
+    <!-- 3. HERO FULL-WIDTH CHART -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-sm">Profilo Vento — Vada (Ora solare Etc/GMT-1)</span>
+          <span id="nowcastStateBadge" class="text-[11px] px-2 py-0.5 rounded-full font-medium"></span>
+        </div>
+        <div id="chartRightMeta" class="font-mono text-[var(--muted)]"></div>
+      </div>
+
+      <div class="relative w-full">
+        <canvas id="cvMain" height="420"></canvas>
+        <div id="tip" class="hidden pointer-events-none absolute top-2 right-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-xs font-mono shadow-lg z-10"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[var(--muted)]">
+          <span><b style="color:#7c3aed">━ Previsione v6.1</b> (50% / 80%)</span>
+          <span><b class="text-[var(--fg)]">━ Reale Vada:</b> <b style="color:#10b981">↘ NW</b> · <b style="color:#f97316">↙ NE</b></span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-0.5" style="background:rgba(16,185,129,0.28)"></span>Finestra utile</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkPredDir" checked /> <span style="color:#7c3aed" class="font-semibold">Frecce prev.</span></label>
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkPersist" /> <span style="color:#db2777" class="font-semibold">Persist. base</span></label>
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkAr" /> <span style="color:#0284c7" class="font-semibold">AROME</span></label>
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkWrf" /> <span style="color:#059669" class="font-semibold">WRF</span></label>
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkMol" /> <span style="color:#d97706" class="font-semibold">MOLOCH</span></label>
+          <label class="flex items-center gap-1 cursor-pointer select-none"><input type="checkbox" id="chkIc" /> <span class="text-[var(--muted)] font-semibold">ICON-2I</span></label>
+        </div>
+      </div>
+
+      <div id="nwStrip" class="grid gap-1 text-xs font-mono text-center overflow-x-auto pt-0.5" style="grid-template-columns:repeat(13,minmax(2.4rem,1fr))"></div>
+    </section>
+
+    <!-- 4. LIVE STATIONS & CHRONOLOGICAL DIARY -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Centraline reali (15m)</h2>
+          <span id="stTime" class="font-mono text-[var(--muted)]"></span>
+        </div>
+        <div id="stationCards" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Diario aggiornamenti live</h2>
+          <span id="updMeta" class="font-mono text-[10px] text-[var(--muted)]"></span>
+        </div>
+        <div id="feedList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const HOURS = [8,9,10,11,12,13,14,15,16,17,18,19,20];
+    const Q_MINS = Array.from({length: 57}, (_, i) => 360 + i * 15);
+    const CLASSES = ["altri_regimi","maestrale_debole","maestrale_forte","maestrale_rotazione","no_rotazione"];
+    const REG_META = {
+      maestrale_rotazione: { name: "Rotazione", col: "#9333ea", emoji: "🟣" },
+      maestrale_forte:     { name: "M. Forte",  col: "#059669", emoji: "🟢" },
+      maestrale_debole:    { name: "M. Debole", col: "#0284c7", emoji: "🔵" },
+      no_rotazione:        { name: "No Rot.",   col: "#dc2626", emoji: "🔴" },
+      altri_regimi:        { name: "Altri",     col: "#64748b", emoji: "⚪" },
+    };
+
+    const st = { payload: null, hoverX: null };
+
+    function fmtDecHr(h) {
+      if (h === null || h === undefined || !Number.isFinite(h)) return "—";
+      const totM = Math.round(h * 60 / 5) * 5;
+      return `${String(Math.floor(totM / 60)).padStart(2,"0")}:${String(totM % 60).padStart(2,"0")}`;
+    }
+    function degToCard(deg) {
+      if (deg === null || deg === undefined) return "—";
+      const d = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"];
+      return d[Math.floor(((deg + 11.25) % 360) / 22.5)];
+    }
+    function windDirColor(deg) {
+      if (deg === null || deg === undefined) return "#94a3b8";
+      if (deg >= 275 && deg <= 345) return "#10b981";
+      if (deg >= 15 && deg <= 120) return "#f97316";
+      return "#64748b";
+    }
+    function arrowSvg(deg, col) {
+      if (deg === null || deg === undefined) return `<span class="text-[var(--muted)]">—</span>`;
+      return `<span style="display:inline-block;transform:rotate(${(deg + 180) % 360}deg);color:${col};font-weight:bold">↑</span>`;
+    }
+    function interpArray(xs, ys, x) {
+      if (!xs.length) return null;
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+      for (let i = 0; i < xs.length - 1; i++) {
+        if (x >= xs[i] && x <= xs[i + 1]) {
+          if (ys[i] === null || ys[i + 1] === null) return ys[i] ?? ys[i + 1];
+          return ys[i] + ((x - xs[i]) / (xs[i + 1] - xs[i])) * (ys[i + 1] - ys[i]);
+        }
+      }
+      return ys[ys.length - 1];
+    }
+    function interpSparse(arr, hr) {
+      if (!arr) return null;
+      const pts = [];
+      HOURS.forEach((h, i) => { if (arr[i] !== null && arr[i] !== undefined) pts.push({h, v: arr[i]}); });
+      if (!pts.length || hr < pts[0].h - 0.05 || hr > pts[pts.length - 1].h + 0.05) return null;
+      return interpArray(pts.map(p => p.h), pts.map(p => p.v), hr);
+    }
+    function getTblVal(tbl, dt, zeroVal, defVal) {
+      if (dt <= 0) return zeroVal;
+      if (dt >= 6) return tbl["6"] ?? defVal;
+      const k0 = Math.floor(dt), k1 = Math.ceil(dt);
+      const v0 = k0 === 0 ? zeroVal : (tbl[String(k0)] ?? defVal);
+      const v1 = tbl[String(k1)] ?? v0;
+      return v0 + (dt - k0) * (v1 - v0);
+    }
+
+    function buildCurves(data) {
+      const fc = data.forecast;
+      const v15 = data.v15 || { ws: [], wg: [], wd: [], rh: [] };
+      const q0 = fc.q0 ?? -1;
+      const nowH = q0 >= 0 ? Q_MINS[q0] / 60.0 : fc.now_hr_sol;
+
+      const wsNow = (q0 >= 0 && v15.ws[q0] !== null && v15.ws[q0] !== undefined) ? v15.ws[q0] : null;
+      const wdNow = (q0 >= 0) ? v15.wd[q0] : null;
+      const isNwNow = (wdNow !== null && wdNow >= 275 && wdNow <= 345);
+      const isNeNow = (wdNow !== null && wdNow >= 15 && wdNow <= 120);
+      const baseNow = nowH >= 8.0 ? interpArray(HOURS, fc.med, nowH) : null;
+      const e0 = (wsNow !== null && baseNow !== null) ? (wsNow - baseNow) : 0;
+
+      // 1. Analytical persistence fallback / comparison curve
+      const ptsPersist = [];
+      if (nowH >= 8.0 && nowH < 20.0 && wsNow !== null) {
+        const h50 = (interpArray(HOURS, fc.h50, nowH) || 1.5) * 0.25;
+        const h80 = (interpArray(HOURS, fc.h80, nowH) || 2.5) * 0.25;
+        ptsPersist.push({ h: nowH, med: wsNow, p25: Math.max(0, wsNow - h50), p75: wsNow + h50, p10: Math.max(0, wsNow - h80), p90: wsNow + h80 });
+      }
+      HOURS.forEach((hr, i) => {
+        if (nowH >= 8.0 && hr <= nowH + 0.05) return;
+        const dt = nowH >= 8.0 ? (hr - nowH) : 99;
+        let adj = 0;
+        if (nowH >= 8.0 && wsNow !== null) {
+          const pnw = fc.nw[i] / 100.0, pne = fc.ne[i] / 100.0;
+          const wSame = isNwNow ? pnw : (isNeNow ? pne : Math.max(0, 1 - pnw - pne));
+          adj = (wSame * getTblVal(fc.alphas_same, dt, 0.9, 0.3) + (1 - wSame) * getTblVal(fc.alphas_cross, dt, 0.9, 0.15)) * e0;
+        }
+        const sh = nowH >= 8.0 ? getTblVal(fc.shrinks, dt, 0.35, 1.0) : 1.0;
+        const m = Math.max(0, fc.med[i] + adj);
+        const h50 = fc.h50[i] * sh, h80 = fc.h80[i] * sh;
+        ptsPersist.push({ h: hr, med: m, p25: Math.max(0, m - h50), p75: m + h50, p10: Math.max(0, m - h80), p90: m + h80 });
+      });
+
+      // 2. Unified v6.1 HGBR primary curve when available
+      let pts = ptsPersist, usedV61 = false;
+      if (fc.v6_knots && fc.v6_meta && nowH >= 8.5 && nowH < 20.0 && wsNow !== null) {
+        const ml = [{ h: nowH, med: wsNow, p25: wsNow, p75: wsNow, p10: wsNow, p90: wsNow }];
+        let lastH = nowH;
+        fc.v6_meta.horizons.forEach((hm, k) => {
+          const val = fc.v6_knots[k];
+          const hr = nowH + hm / 60.0;
+          if (val === null || val === undefined || hr > 20.01) return;
+          const h50 = Math.max(0.35, interpArray(HOURS, fc.h50, hr) * (fc.v6_meta.c50[String(hm)] ?? 0.9));
+          const h80 = Math.max(h50 + 0.25, interpArray(HOURS, fc.h80, hr) * (fc.v6_meta.c80[String(hm)] ?? 0.95));
+          ml.push({ h: hr, med: val, p25: Math.max(0, val - h50), p75: val + h50, p10: Math.max(0, val - h80), p90: val + h80 });
+          lastH = hr;
+        });
+        const fadeH = nowH + 5.0;
+        if (fadeH <= 20.01 && fadeH > lastH + 0.05) {
+          const fm = interpArray(HOURS, fc.med, fadeH), fh50 = interpArray(HOURS, fc.h50, fadeH), fh80 = interpArray(HOURS, fc.h80, fadeH);
+          ml.push({ h: fadeH, med: fm, p25: Math.max(0, fm - fh50), p75: fm + fh50, p10: Math.max(0, fm - fh80), p90: fm + fh80 });
+          lastH = fadeH;
+        }
+        HOURS.forEach((hr, i) => {
+          if (hr <= lastH + 0.05) return;
+          const m = fc.med[i], h50 = fc.h50[i], h80 = fc.h80[i];
+          ml.push({ h: hr, med: m, p25: Math.max(0, m - h50), p75: m + h50, p10: Math.max(0, m - h80), p90: m + h80 });
+        });
+        if (ml.length >= 2) { pts = ml; usedV61 = true; }
+      }
+
+      // Past strategic curve left of nowH
+      const pastPts = [];
+      if (nowH > 8.0) {
+        HOURS.forEach((hr, i) => {
+          if (hr >= nowH - 0.05) return;
+          pastPts.push({ h: hr, med: fc.med[i], p25: Math.max(0, fc.med[i] - fc.h50[i]), p75: fc.med[i] + fc.h50[i] });
+        });
+        const eh = Math.min(20.0, nowH);
+        const me = interpArray(HOURS, fc.med, eh), he = interpArray(HOURS, fc.h50, eh);
+        pastPts.push({ h: eh, med: me, p25: Math.max(0, me - he), p75: me + he });
+      }
+
+      // Timing & rotation live status
+      const pRot = fc.p[3], pForte = fc.p[2], pDeb = fc.p[1], pNoRot = fc.p[4], pStrong = pRot + pForte;
+      let obsRot = null;
+      if (q0 >= 15 && isNwNow) {
+        let qs = q0;
+        while (qs > 14 && v15.wd[qs - 1] !== null && v15.wd[qs - 1] >= 270 && v15.wd[qs - 1] <= 350) qs--;
+        if (q0 - qs >= 1) obsRot = Q_MINS[qs] / 60.0;
+      }
+      let tRot = fc.tr, rotStatus = "none";
+      if (pRot >= 20) {
+        if (obsRot !== null) { rotStatus = "rotated"; tRot = obsRot; }
+        else if (nowH >= tRot - 0.15 && nowH <= 16.5) { rotStatus = "delayed"; tRot = Math.min(16.75, nowH + 0.35); }
+        else rotStatus = "expected";
+      }
+      let tWs = fc.tws, tWe = fc.twe;
+      if (pRot >= 30) tWs = Math.max(tWs, tRot);
+      tWe = Math.max(tWe, Math.min(20.0, tWs + 1.5));
+
+      const pmPts = pts.filter(p => p.h >= 11 && p.h <= 19);
+      const srcPk = pmPts.length ? pmPts : [...pastPts.filter(p => p.h >= 11 && p.h <= 19), ...pmPts];
+      let peak = null;
+      srcPk.forEach(p => { if (!peak || p.med > peak.med) peak = p; });
+
+      const pmNwMax = Math.max(...fc.nw.slice(5, 11));
+      const lullProtected = (nowH >= 8.5 && nowH <= 15.5 && !isNwNow && pmNwMax >= 45 && (isNeNow || (wsNow !== null && wsNow <= 9.0)));
+      const sameAirmassNw = (nowH >= 8.5 && isNwNow && pmNwMax >= 45);
+
+      return { q0, nowH, wsNow, wdNow, pts, ptsPersist, pastPts, usedV61, peak, lullProtected, sameAirmassNw, timing: { pRot, pForte, pDeb, pNoRot, pStrong, tRot, rotStatus, tWs, tWe } };
+    }
+
+    function nextStepText(nowH, timing) {
+      if (nowH < 7.0) return ["07:10 · ICON-2I-EPS + WRF 00Z", "20 scenari ensemble (rotazione vs blocco)"];
+      if (nowH < 8.4) return ["08:25 · Analisi 3D 07h + MOLOCH", "Vento reale 300/700 m e ΔP Gorgona"];
+      if (nowH < 11.4) return ["11:25 · Analisi 3D 10h + Live 15m", "Aggiornamento getto ENE in quota + centraline"];
+      if (nowH < 19.5) {
+        const extra = timing.rotStatus === "expected" ? `Attesa rotazione ~${fmtDecHr(timing.tRot)} · ` : "";
+        return ["Ogni 15m · Cloud Scheduler live", `${extra}Vada LaMMA + 4 sentinelle CFR`];
+      }
+      return ["22:05 · Run serali domani", "WRF 1.5 km 12Z + ICON-2I 12Z"];
+    }
+
+    function render() {
+      const data = st.payload;
+      if (!data) return;
+      const fc = data.forecast;
+      const c = buildCurves(data);
+      const t = c.timing;
+
+      document.getElementById("clockBadge").textContent = `${data.date} · ${data.now_solare_hm} sol.`;
+      document.getElementById("cpBadge").textContent = fc.checkpoint_label;
+
+      // Active feed chips
+      const m = fc.meta || {};
+      const chips = [
+        ["AR/IC", true], ["EPS", m.has_eps], ["WRF", m.has_wrf], ["MOL", m.has_mol], ["3D", m.has_assim]
+      ];
+      document.getElementById("feedChips").innerHTML = chips.map(([lbl, ok]) =>
+        `<span class="px-1.5 py-0.5 rounded border" style="border-color:${ok ? '#10b981' : 'var(--border)'};color:${ok ? '#059669' : 'var(--muted)'};opacity:${ok ? 1 : 0.55}">${ok ? '✓' : '·'} ${lbl}</span>`
+      ).join("");
+
+      // 1) Scenarios
+      const ranked = CLASSES.map((cls, i) => ({ cls, pct: fc.p[i] })).sort((a, b) => b.pct - a.pct);
+      document.getElementById("kpiScenarios").innerHTML = ranked.slice(0, 3).filter((x, i) => x.pct >= 4 || i === 0).map((x, idx) => {
+        const rm = REG_META[x.cls];
+        return `<div>
+          <div class="flex justify-between ${idx === 0 ? 'font-bold' : 'opacity-80'}"><span>${rm.emoji} ${rm.name}</span><span class="font-mono">${x.pct}%</span></div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--bg)] overflow-hidden mt-0.5"><div class="h-full rounded-full" style="width:${x.pct}%;background:${rm.col}"></div></div>
+        </div>`;
+      }).join("");
+
+      // 2) Peak
+      if (c.peak) {
+        document.getElementById("kpiPeak").innerHTML = `<span style="color:#7c3aed">${c.peak.p25.toFixed(0)}–${c.peak.p75.toFixed(0)} kn</span>`;
+        document.getElementById("kpiPeakSub").innerHTML = `Atteso ~<b>${c.peak.med.toFixed(1)} kn</b> alle <b>${String(Math.round(c.peak.h)).padStart(2,'0')}:00</b>`;
+      } else {
+        document.getElementById("kpiPeak").textContent = "—";
+        document.getElementById("kpiPeakSub").textContent = "Pomeriggio concluso";
+      }
+
+      // 3) Rotation
+      if (t.rotStatus === "expected") {
+        document.getElementById("kpiRot").innerHTML = `<span style="color:#9333ea">🔄 ~${fmtDecHr(t.tRot)}</span>`;
+        document.getElementById("kpiRotSub").textContent = `Prob. Rotazione ${t.pRot}%`;
+      } else if (t.rotStatus === "delayed") {
+        document.getElementById("kpiRot").innerHTML = `<span style="color:#d97706">⏳ ≥ ${fmtDecHr(t.tRot)}</span>`;
+        document.getElementById("kpiRotSub").textContent = "Ancora NE · rotazione in ritardo";
+      } else if (t.rotStatus === "rotated") {
+        document.getElementById("kpiRot").innerHTML = `<span style="color:#059669">✅ ${fmtDecHr(t.tRot)}</span>`;
+        document.getElementById("kpiRotSub").textContent = "Entrato in NW stabile";
+      } else if (t.pNoRot >= 35) {
+        document.getElementById("kpiRot").innerHTML = `<span style="color:#dc2626">🚫 Bloccata</span>`;
+        document.getElementById("kpiRotSub").textContent = `Grecale NE persistente (${t.pNoRot}%)`;
+      } else if (t.pForte + t.pDeb >= 45) {
+        document.getElementById("kpiRot").innerHTML = `<span>— Diretto NW</span>`;
+        document.getElementById("kpiRotSub").textContent = `Senza tappo Grecale (Rot. ${t.pRot}%)`;
+      } else {
+        document.getElementById("kpiRot").innerHTML = `<span class="text-[var(--muted)]">Non prevista</span>`;
+        document.getElementById("kpiRotSub").textContent = "Regime non da rotazione";
+      }
+
+      // 4) Useful window
+      if (t.pStrong >= 30) {
+        document.getElementById("kpiWin").innerHTML = `<span style="color:#059669">${fmtDecHr(t.tWs)} – ${fmtDecHr(t.tWe)}</span>`;
+        document.getElementById("kpiWinSub").textContent = `Prob. Maestrale forte ${t.pStrong}%`;
+      } else if (t.pNoRot >= 40) {
+        document.getElementById("kpiWin").innerHTML = `<span style="color:#dc2626">Solo NE</span>`;
+        document.getElementById("kpiWinSub").textContent = "Vento da terra, no Maestrale";
+      } else {
+        document.getElementById("kpiWin").innerHTML = `<span class="text-[var(--muted)]">Debole / N/D</span>`;
+        document.getElementById("kpiWinSub").textContent = `Sotto soglia Maestrale forte (${t.pStrong}%)`;
+      }
+
+      // 5) Next step
+      const [nMain, nSub] = nextStepText(c.nowH, t);
+      document.getElementById("kpiNext").textContent = nMain;
+      document.getElementById("kpiNextSub").textContent = nSub;
+
+      // Badge & right meta
+      const nsb = document.getElementById("nowcastStateBadge");
+      if (c.usedV61 && c.lullProtected) { nsb.textContent = "🛡️ Unified v6.1 ML · Pausa pre-rotazione protetta"; nsb.style.background = "rgba(245,158,11,0.16)"; nsb.style.color = "#d97706"; }
+      else if (c.usedV61 && c.sameAirmassNw) { nsb.textContent = "⚡ Unified v6.1 ML · Nowcast NW→NW attivo"; nsb.style.background = "rgba(16,185,129,0.15)"; nsb.style.color = "#059669"; }
+      else if (c.usedV61) { nsb.textContent = "⚡ Unified v6.1 ML (+15m..+4h)"; nsb.style.background = "rgba(124,58,237,0.14)"; nsb.style.color = "#7c3aed"; }
+      else { nsb.textContent = "🌙 Previsione strategica (in attesa dati diurni)"; nsb.style.background = "var(--secondary)"; nsb.style.color = "var(--fg)"; }
+
+      document.getElementById("chartRightMeta").textContent = c.wsNow !== null ? `Vada ora: ${c.wsNow.toFixed(1)} kn ${degToCard(c.wdNow)}` : "In attesa centraline";
+
+      // Direction strip
+      document.getElementById("nwStrip").innerHTML = HOURS.map((hr, i) => {
+        const pnw = fc.nw[i], pne = fc.ne[i], past = c.nowH >= hr;
+        let dom = "Var", pct = Math.max(0, 100 - pnw - pne), bg = "transparent";
+        if (pnw >= pne && pnw >= 40) { dom = "NW"; pct = pnw; if (!past) bg = `rgba(16,185,129,${(pnw / 100) * 0.50 + 0.08})`; }
+        else if (pne > pnw && pne >= 40) { dom = "NE"; pct = pne; if (!past) bg = `rgba(249,115,22,${(pne / 100) * 0.45 + 0.08})`; }
+        return `<div class="rounded-lg py-1 px-0.5 border border-[var(--border)] ${past ? 'opacity-45' : ''}" style="background:${bg}">
+          <div class="text-[10px] text-[var(--muted)]">${String(hr).padStart(2,'0')}h</div>
+          <div class="font-bold text-[11px]">${dom} <span class="font-normal">${pct}%</span></div>
+        </div>`;
+      }).join("");
+
+      // Stations
+      const v15 = data.v15 || { ws: [], wg: [], wd: [], rh: [] };
+      const sir = data.sir || {};
+      const lastVal = arr => { if (!arr) return null; for (let i = arr.length - 1; i >= 0; i--) if (arr[i] !== null && arr[i] !== undefined) return arr[i]; return null; };
+      document.getElementById("stTime").textContent = v15.last_slot_hm ? `Ultimo slot ${v15.last_slot_hm}` : "—";
+      const rows = [
+        { name: "Vada (Spot)", role: c.q0 >= 0 && v15.rh[c.q0] !== null ? `UR ${v15.rh[c.q0]}%` : "Costa", ws: c.wsNow, wd: c.wdNow },
+        { name: "Gorgona", role: "Mare", ws: lastVal(sir.gorg?.ws), wd: lastVal(sir.gorg?.wd) },
+        { name: "Volterra", role: "450 m", ws: lastVal(sir.volt?.ws), wd: lastVal(sir.volt?.wd) },
+        { name: "Montecatini", role: "ENE", ws: lastVal(sir.mont?.ws), wd: lastVal(sir.mont?.wd) },
+        { name: "Cecina", role: "Interno", ws: lastVal(sir.cec?.ws), wd: lastVal(sir.cec?.wd) },
+      ];
+      document.getElementById("stationCards").innerHTML = rows.map(s => `
+        <div class="px-2.5 py-2 rounded-xl bg-[var(--bg)] border border-[var(--border)] flex flex-col justify-between gap-1">
+          <div class="flex items-center justify-between gap-1"><span class="font-semibold truncate">${s.name}</span><span class="text-[10px] text-[var(--muted)]">${s.role}</span></div>
+          <div class="font-mono font-bold text-sm">${s.ws !== null && s.ws !== undefined ? Number(s.ws).toFixed(1) + " kn" : "—"} ${arrowSvg(s.wd, windDirColor(s.wd))}</div>
+          <div class="text-[11px] font-mono text-[var(--muted)]">${degToCard(s.wd)}</div>
+        </div>`).join("");
+
+      // Diary
+      document.getElementById("updMeta").textContent = data.updated_at_utc ? `Sync ${data.updated_at_utc.slice(11,16)} UTC` : "";
+      const diary = [...(data.diary || [])].reverse();
+      document.getElementById("feedList").innerHTML = diary.length ? diary.map((e, idx) => `
+        <div class="px-2.5 py-1.5 rounded-xl bg-[var(--bg)] border border-[var(--border)] ${idx === 0 ? 'ring-1 ring-[var(--primary)]' : 'opacity-85'}">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-[11px] shrink-0">${e.time}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] shrink-0">${e.tag}</span>
+            <span class="leading-snug">${e.txt}</span>
+          </div>
+        </div>`).join("") : `<div class="text-[var(--muted)] py-2">Nessun evento registrato ancora oggi.</div>`;
+
+      drawChart(c);
+    }
+
+    function drawChart(cIn) {
+      const data = st.payload;
+      if (!data) return;
+      const fc = data.forecast;
+      const v15 = data.v15 || { ws: [], wd: [] };
+      const c = cIn || buildCurves(data);
+      const t = c.timing;
+
+      const cv = document.getElementById("cvMain");
+      const dpr = window.devicePixelRatio || 1;
+      const W = cv.parentElement.clientWidth || 900, H = 420;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + "px"; cv.style.height = H + "px";
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const fgCol = isDark ? "#f1f5f9" : "#0f172a";
+      const mutCol = isDark ? "#94a3b8" : "#64748b";
+      const pad = { l: 44, r: 18, t: 30, b: 32 };
+      const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+      const xOf = h => pad.l + ((h - 6) / 14) * pw;
+
+      const chkPredDir = document.getElementById("chkPredDir").checked;
+      const chkPersist = document.getElementById("chkPersist").checked;
+      const chkAr = document.getElementById("chkAr").checked;
+      const chkWrf = document.getElementById("chkWrf").checked;
+      const chkMol = document.getElementById("chkMol").checked;
+      const chkIc = document.getElementById("chkIc").checked;
+
+      const vis = [22];
+      c.pts.forEach(p => vis.push(p.p90));
+      (v15.ws || []).forEach(v => { if (v !== null && v !== undefined) vis.push(v); });
+      const nwp = fc.nwp || {};
+      const wrfArr = (nwp.wrf && nwp.wrf.some(v => v !== null)) ? nwp.wrf : nwp.wrf12;
+      if (chkAr && nwp.ar25) nwp.ar25.forEach(v => { if (v !== null) vis.push(v); });
+      if (chkWrf && wrfArr) wrfArr.forEach(v => { if (v !== null) vis.push(v); });
+      if (chkMol && nwp.mol) nwp.mol.forEach(v => { if (v !== null) vis.push(v); });
+      if (chkIc && nwp.icon) nwp.icon.forEach(v => { if (v !== null) vis.push(v); });
+      const yMax = Math.min(38, Math.max(24, Math.ceil((Math.max(...vis) + 3) / 5) * 5));
+      const yOf = v => pad.t + ph * (1 - Math.max(0, v) / yMax);
+
+      // Useful window green ribbon
+      if (t.pStrong >= 30 && t.tWs < t.tWe) {
+        const x1 = xOf(Math.max(6, t.tWs)), x2 = xOf(Math.min(20, t.tWe));
+        ctx.fillStyle = isDark ? "rgba(16,185,129,0.09)" : "rgba(16,185,129,0.075)";
+        ctx.fillRect(x1, pad.t, x2 - x1, ph);
+        ctx.fillStyle = "rgba(16,185,129,0.55)";
+        ctx.fillRect(x1, pad.t, x2 - x1, 3.5);
+        if (x2 - x1 > 95) {
+          ctx.fillStyle = "#059669"; ctx.font = "bold 11px system-ui, sans-serif";
+          ctx.fillText(`FINESTRA ${fmtDecHr(t.tWs)}–${fmtDecHr(t.tWe)}`, x1 + 6, pad.t + 16);
+        }
+      }
+
+      // Past shading
+      if (c.nowH >= 6 && c.q0 >= 0) {
+        ctx.fillStyle = isDark ? "rgba(148,163,184,0.06)" : "rgba(15,23,42,0.03)";
+        ctx.fillRect(pad.l, pad.t, xOf(Math.min(20, c.nowH)) - pad.l, ph);
+      }
+
+      // Grid
+      ctx.strokeStyle = isDark ? "rgba(148,163,184,0.16)" : "rgba(100,116,139,0.18)";
+      ctx.fillStyle = mutCol; ctx.font = "11px monospace";
+      for (let y = 0; y <= yMax; y += 5) {
+        const py = yOf(y);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(W - pad.r, py); ctx.stroke();
+        ctx.fillText(y + " kn", 4, py + 4);
+      }
+      [[12, "rgba(148,163,184,0.55)"], [15, "rgba(245,158,11,0.65)"]].forEach(([thr, col]) => {
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(thr)); ctx.lineTo(W - pad.r, yOf(thr)); ctx.stroke(); ctx.restore();
+      });
+      for (let hr = 6; hr <= 20; hr++) {
+        if (W < 540 && hr % 2 !== 0) continue;
+        ctx.fillText(String(hr).padStart(2, "0") + "h", xOf(hr) - 10, H - 9);
+      }
+
+      const drawBand = (arr, lo, hi, fill) => {
+        if (arr.length < 2) return;
+        ctx.beginPath();
+        arr.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.h), yOf(p[hi])) : ctx.lineTo(xOf(p.h), yOf(p[hi])));
+        for (let i = arr.length - 1; i >= 0; i--) ctx.lineTo(xOf(arr[i].h), yOf(arr[i][lo]));
+        ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      };
+      if (c.pastPts.length >= 2) drawBand(c.pastPts, "p25", "p75", "rgba(124,58,237,0.10)");
+      if (c.pts.length >= 2) { drawBand(c.pts, "p10", "p90", "rgba(124,58,237,0.12)"); drawBand(c.pts, "p25", "p75", "rgba(124,58,237,0.25)"); }
+
+      const drawNwp = (arr, col, dash) => {
+        if (!arr) return;
+        const ps = [];
+        HOURS.forEach((h, i) => { if (arr[i] !== null && arr[i] !== undefined) ps.push({h, v: arr[i]}); });
+        if (!ps.length) return;
+        ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2; ctx.setLineDash(dash);
+        if (ps.length >= 2) { ctx.beginPath(); ps.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.h), yOf(p.v)) : ctx.lineTo(xOf(p.h), yOf(p.v))); ctx.stroke(); }
+        ctx.setLineDash([]);
+        ps.forEach(p => { ctx.beginPath(); ctx.arc(xOf(p.h), yOf(p.v), ps.length <= 8 ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+      };
+      if (chkIc) drawNwp(nwp.icon, "#64748b", [2, 3]);
+      if (chkMol) drawNwp(nwp.mol, "#d97706", [4, 3]);
+      if (chkWrf) drawNwp(wrfArr, "#059669", [5, 3]);
+      if (chkAr) drawNwp(nwp.ar25, "#0284c7", [6, 3]);
+
+      if (c.pastPts.length >= 2) {
+        ctx.save(); ctx.strokeStyle = "rgba(124,58,237,0.55)"; ctx.lineWidth = 2.2; ctx.setLineDash([5, 3]);
+        ctx.beginPath(); c.pastPts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.h), yOf(p.med)) : ctx.lineTo(xOf(p.h), yOf(p.med))); ctx.stroke(); ctx.restore();
+      }
+      if (chkPersist && c.ptsPersist.length >= 2) {
+        ctx.save(); ctx.strokeStyle = "#db2777"; ctx.lineWidth = 2.0; ctx.setLineDash([5, 4]); ctx.globalAlpha = 0.85;
+        ctx.beginPath(); c.ptsPersist.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.h), yOf(p.med)) : ctx.lineTo(xOf(p.h), yOf(p.med))); ctx.stroke(); ctx.restore();
+      }
+      if (c.pts.length >= 2) {
+        ctx.save(); ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 3.2;
+        ctx.beginPath(); c.pts.forEach((p, i) => i === 0 ? ctx.moveTo(xOf(p.h), yOf(p.med)) : ctx.lineTo(xOf(p.h), yOf(p.med))); ctx.stroke(); ctx.restore();
+      }
+
+      const drawArrow = (cx, cy, deg, col, sz, alpha, isNow, ringCol) => {
+        if (deg === null || deg === undefined) return;
+        const rad = ((deg + 90) * Math.PI) / 180;
+        ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy);
+        ctx.beginPath(); ctx.arc(0, 0, isNow ? sz + 2.8 : sz + 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = isDark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.94)"; ctx.fill();
+        if (isNow || ringCol) { ctx.strokeStyle = ringCol || "#7c3aed"; ctx.lineWidth = isNow ? 2.0 : 1.5; ctx.stroke(); }
+        ctx.rotate(rad); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = isNow ? 2.3 : 1.9; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-sz * 0.72, 0); ctx.lineTo(sz * 0.42, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sz * 0.92, 0); ctx.lineTo(sz * 0.12, -sz * 0.5); ctx.lineTo(sz * 0.12, sz * 0.5); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      };
+      const drawPill = (cx, cy, text, bg, fg) => {
+        ctx.save(); ctx.font = "bold 11px monospace";
+        const bw = ctx.measureText(text).width + 12, bh = 20;
+        const bx = Math.min(W - pad.r - bw - 2, Math.max(pad.l + 2, cx - bw / 2));
+        const by = Math.max(4, Math.min(H - pad.b - bh - 2, cy - bh / 2));
+        ctx.fillStyle = bg; ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 6); else ctx.rect(bx, by, bw, bh);
+        ctx.fill(); ctx.fillStyle = fg; ctx.fillText(text, bx + 6, by + 13.5); ctx.restore();
+      };
+
+      if (chkPredDir && c.pts.length >= 2) {
+        const phs = c.pts.map(p => p.h), pms = c.pts.map(p => p.med);
+        HOURS.forEach((hr, idx) => {
+          if (hr % 2 !== 0 || hr <= c.nowH + 0.35 || hr > phs[phs.length - 1] + 0.01) return;
+          const mHr = interpArray(phs, pms, hr);
+          if (fc.nw[idx] >= fc.ne[idx] && fc.nw[idx] >= 45) drawArrow(xOf(hr), yOf(mHr), 315, "#10b981", 6.5, 0.95, false, "#7c3aed");
+          else if (fc.ne[idx] > fc.nw[idx] && fc.ne[idx] >= 45) drawArrow(xOf(hr), yOf(mHr), 55, "#f97316", 6.5, 0.95, false, "#7c3aed");
+        });
+      }
+
+      if (t.rotStatus !== "none" && t.tRot >= 8.0 && t.tRot <= 19.5) {
+        const xR = xOf(t.tRot);
+        const rCol = t.rotStatus === "rotated" ? "#059669" : (t.rotStatus === "delayed" ? "#d97706" : "#9333ea");
+        ctx.save(); ctx.strokeStyle = rCol; ctx.lineWidth = 2.0; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(xR, pad.t); ctx.lineTo(xR, H - pad.b); ctx.stroke(); ctx.restore();
+        const rLb = t.rotStatus === "rotated" ? `✓ ROT ${fmtDecHr(t.tRot)}` : (t.rotStatus === "delayed" ? `⏳ ROT ≥${fmtDecHr(t.tRot)}` : `🔄 ROT ~${fmtDecHr(t.tRot)}`);
+        drawPill(xR, H - pad.b - 14, rLb, rCol, "#ffffff");
+      }
+
+      if (c.peak && c.peak.med >= 8.0) {
+        const xp = xOf(c.peak.h), yp = yOf(c.peak.med);
+        ctx.save(); ctx.beginPath(); ctx.arc(xp, yp, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#7c3aed"; ctx.fill(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+        drawPill(xp, Math.max(pad.t + 16, yp - 22), `▲ PICCO ${c.peak.p25.toFixed(0)}–${c.peak.p75.toFixed(0)} kn (${String(Math.round(c.peak.h)).padStart(2,'0')}h)`, "#7c3aed", "#ffffff");
+      }
+
+      // Real Vada curve & arrows
+      if (c.q0 >= 0) {
+        ctx.save(); ctx.strokeStyle = fgCol; ctx.lineWidth = 2.8; ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= c.q0; i++) {
+          const v = v15.ws[i];
+          if (v === null || v === undefined) { started = false; continue; }
+          const x = xOf(Q_MINS[i] / 60), y = yOf(v);
+          if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+        for (let i = 0; i <= c.q0; i++) {
+          const v = v15.ws[i], wd = v15.wd[i];
+          if (v === null || v === undefined) continue;
+          if (i % 2 === 0 || i === c.q0) drawArrow(xOf(Q_MINS[i] / 60), yOf(v), wd, windDirColor(wd), i === c.q0 ? 8.5 : 6.4, 1.0, i === c.q0, null);
+        }
+        const xN = xOf(Math.min(20, c.nowH));
+        ctx.save(); ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(xN, pad.t); ctx.lineTo(xN, H - pad.b); ctx.stroke(); ctx.restore();
+        drawPill(xN, 13, "ADESSO " + (v15.last_slot_hm || data.now_solare_hm), "#0f172a", "#ffffff");
+      } else {
+        drawPill(pad.l + 95, 13, data.now_solare_hm.toUpperCase(), "#0f172a", "#ffffff");
+      }
+
+      if (st.hoverX !== null) {
+        ctx.save(); ctx.strokeStyle = "rgba(124,58,237,0.45)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(xOf(st.hoverX), pad.t); ctx.lineTo(xOf(st.hoverX), H - pad.b); ctx.stroke(); ctx.restore();
+      }
+    }
+
+    async function loadDay(dateStr) {
+      const url = dateStr ? `/api/day?date=${encodeURIComponent(dateStr)}` : "/api/day";
+      const resp = await fetch(url);
+      if (!resp.ok) return;
+      st.payload = await resp.json();
+      render();
+    }
+
+    async function init() {
+      const r = await fetch("/api/dates");
+      const info = await r.json();
+      const sel = document.getElementById("selDate");
+      sel.innerHTML = info.dates.map(d => `<option value="${d}" ${d === info.today ? 'selected' : ''}>${d}${d === info.today ? ' (Oggi)' : ''}</option>`).join("");
+      await loadDay(sel.value);
+    }
+
+    const cv = document.getElementById("cvMain");
+    cv.addEventListener("mousemove", e => {
+      if (!st.payload) return;
+      const c = buildCurves(st.payload);
+      const fc = st.payload.forecast, v15 = st.payload.v15 || { ws: [], wd: [] };
+      const rect = cv.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - 44) / (rect.width - 62)));
+      const qIdx = Math.round(frac * 56), hr = Q_MINS[qIdx] / 60;
+      st.hoverX = hr;
+
+      const hh = String(Math.floor(Q_MINS[qIdx] / 60)).padStart(2, "0"), mm = String(Q_MINS[qIdx] % 60).padStart(2, "0");
+      let html = `<div class="font-bold mb-0.5">${hh}:${mm} sol.</div>`;
+      if (qIdx <= c.q0 && v15.ws[qIdx] !== null && v15.ws[qIdx] !== undefined) {
+        html += `<div>Vada reale: <b>${Number(v15.ws[qIdx]).toFixed(1)} kn</b> ${degToCard(v15.wd[qIdx])}</div>`;
+      }
+      if (hr >= c.nowH - 0.05 && c.pts.length >= 2) {
+        const phs = c.pts.map(p => p.h);
+        const pm = interpArray(phs, c.pts.map(p => p.med), hr), p25 = interpArray(phs, c.pts.map(p => p.p25), hr), p75 = interpArray(phs, c.pts.map(p => p.p75), hr);
+        html += `<div style="color:#7c3aed">${c.usedV61 ? 'Unified v6.1' : 'Previsto'}: <b>${pm.toFixed(1)} kn</b> [${p25.toFixed(0)}–${p75.toFixed(0)}]</div>`;
+      } else if (hr >= 8.0 && c.pastPts.length >= 2) {
+        const phs = c.pastPts.map(p => p.h);
+        const pm = interpArray(phs, c.pastPts.map(p => p.med), hr);
+        html += `<div style="color:#7c3aed">Prev. base: <b>${pm.toFixed(1)} kn</b></div>`;
+      }
+      const tip = document.getElementById("tip");
+      tip.innerHTML = html; tip.classList.remove("hidden");
+      drawChart(c);
+    });
+    cv.addEventListener("mouseleave", () => { st.hoverX = null; document.getElementById("tip").classList.add("hidden"); drawChart(); });
+
+    document.getElementById("selDate").addEventListener("change", e => loadDay(e.target.value));
+    document.getElementById("btnRefresh").addEventListener("click", async () => {
+      const btn = document.getElementById("btnRefresh");
+      btn.disabled = true; btn.style.opacity = "0.6";
+      try {
+        const d = document.getElementById("selDate").value;
+        const r = await fetch(`/api/refresh?date=${encodeURIComponent(d)}`, { method: "POST" });
+        if (r.ok) { st.payload = await r.json(); render(); }
+      } finally { btn.disabled = false; btn.style.opacity = "1"; }
+    });
+    ["chkPredDir", "chkPersist", "chkAr", "chkWrf", "chkMol", "chkIc"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => drawChart());
+    });
+    window.addEventListener("resize", () => drawChart());
+    init();
+  </script>
+</body>
+</html>
