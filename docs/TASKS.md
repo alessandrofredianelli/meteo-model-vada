@@ -1,7 +1,7 @@
 # TASKS.md — Regia Multi-Regime Vento Vada (Livello 1)
 
 > **Ultimo aggiornamento:** 2027-01-01 (`Etc/GMT-1`)
-> **Base `main`:** `e91ccb6` (`cloud_run_v61` live su `b1f0502`, dati 15m a `1a88e03`, `T01` unito su `e91ccb6`)
+> **Base `main`:** `c04c74e` (`cloud_run_v61` live su `b1f0502`, `T01` unito su `e91ccb6`, `T02` unito su `c04c74e`)
 > **Convenzione:** ogni chat di Livello 2 lavora su un proprio branch `task/TXX-nome`, salva il report in `docs/handoffs/TXX.md` e chiede conferma prima di `git push`. Non toccare `src/` né `cloud_run_v61/` finché la chat di regia non approva la promozione.
 
 ---
@@ -41,8 +41,8 @@
 | ID | Task | Branch | Modello / Effort consigliato | Dipendenze | Stato | Handoff / Metriche |
 |---|---|---|---|---|---|---|
 | **T01** | Consolidamento `Front Dynamics Tracker` su Git (`research/front_tracker/`) | `task/T01-front-tracker` | Veloce · Basso/Medio | — | `merged` | Commit `e91ccb6` unito in fast-forward su `main` (8 file Python isolati in `research/`, `src/` e `cloud_run_v61/` intatti). |
-| **T02** | Dataset sinottico NW-Med + analisi empirica regimi **per finestra temporale** (2025–2026) | `task/T02-synoptic-dataset-regimes` | Punta · Alto | — | `ready` | — |
-| **T03** | Prototipo Cervello Centrale (Layer 0 router a finestre + front trigger + safety override) | `task/T03-central-brain-router` | Punta · Alto | T02 | `planned` | — |
+| **T02** | Dataset sinottico NW-Med + analisi empirica regimi **per finestra temporale** (2025–2026) | `task/T02-synoptic-dataset-regimes` | Punta · Alto | — | `merged` | Commit `c04c74e` unito in fast-forward su `main` (`docs/handoffs/T02.md`): Griglia 12pt `icon_eu`, 3h windows, 82.4% gg ibridi. Blind 2026 ROC-AUC: `R1=0.942, R2=0.983, R3=0.894, R4=0.939, R5=0.948, R6=0.915`. `16/16` Giugno `R1`, `0/16` falsi `R2`, `8/8` campioni OK. |
+| **T03** | Prototipo Cervello Centrale (Layer 0 router a finestre + front trigger + safety override) | `task/T03-central-brain-router` | Punta · Alto | T02 (`c04c74e`) | `ready` | — |
 | **T04** | Specialista R2: aggancio `Front Dynamics Tracker` ↔ campi 2D NWP (`Δt_m`, offset, trust weight) | `task/T04-front-nwp-coupling` | Punta · Medio/Alto | T01 (`e91ccb6`) | `ready` | — |
 | **T05** | Specialista R3 (Libeccio / Ponente) | `task/T05-specialist-libeccio` | Punta · Medio/Alto | T02, T03 | `backlog` | — |
 | **T06** | Specialista R4 (Scirocco / Ostro) | `task/T06-specialist-scirocco` | Punta · Medio/Alto | T02, T03 | `backlog` | — |
