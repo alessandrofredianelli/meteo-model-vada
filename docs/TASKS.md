@@ -1,7 +1,7 @@
 # TASKS.md — Regia Multi-Regime Vento Vada (Livello 1)
 
 > **Ultimo aggiornamento:** 2027-01-02 (`Etc/GMT-1`)
-> **Base `main`:** `d6d4041` (`cloud_run_v61` live su `b1f0502`, `T01..T06` + `T03b` + `T04b` uniti su `main`)
+> **Base `main`:** `d289111` (`cloud_run_v61` live su `b1f0502`, `T01..T07` + `T03b` + `T04b` uniti su `main`)
 > **Convenzione:** ogni chat di Livello 2 lavora su un proprio branch `task/TXX-nome`, salva il report in `docs/handoffs/TXX.md` e chiede conferma prima di `git push`. Non toccare `src/` né `cloud_run_v61/` finché la chat di regia non approva la promozione.
 
 ---
@@ -48,8 +48,8 @@
 | **T04b** | Validazione vento reale `R2` + allineamento 6 CFR & proxy in `front_tracker` | `task/T04b-r2-wind-validation` | Punta · Medio/Alto | T03, T04 | `merged` | Commit `245fb56` unito su `main` (`d6d4041`, `docs/handoffs/T04b.md`): **`GATE 2 PASS`** (`R2FrontWindSpecialist` in prod, `T04` warp in Shadow Mode). Blind 2026 `R2`: `2.755 kn` (`T_0830`) / `2.566` (`NOW +1h`) vs `v6.1 3.206` (`-14.1%`) e `AR25 3.609` (`-23.7%`), Dir `18.4°`, WG `3.464 kn`, Timing `78m` (`-23.2%`), `C50/C80 45.8/77.5%`. `31/12`: `1.75 kn`. Zero-reg `0.000 kn`, `6/6` CFR+proxy OK, `1.08 MB`, `7.8 MB` RAM. |
 | **T05** | Specialista R3 (Libeccio / Ponente) | `task/T05-specialist-libeccio` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `222fd4e` unito in fast-forward su `main` (`docs/handoffs/T05.md`): Blind 2026 `R3` strategico `1.715 kn` (`T_0830`) / `1.674` (`T_1100`) vs `v6.1 1.824` e `AR25 2.160` (`4/4` stagioni; `R2→R3 -0.45 kn`). Dir `14.8°`, Raffiche `1.985 kn`. Nowcast batte `v6.1` in `DJF/SON/R2→R3/+4h`. Zero-reg `R1`, `5/5` invarianti, `2.47 MB`, `46.1 MB` RAM. |
 | **T06** | Specialista R4 (Scirocco / Ostro) | `task/T06-specialist-scirocco` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `323369a` unito su `main` (`11a26ff`, `docs/handoffs/T06.md`): **`PROMOTION_GATE_PASS`**. Blind 2026 `R4`: `1.68 kn` (`T_0830`, bias `0.00`) / `1.62` (`T_1100`) vs `v6.1 1.92` (`-12.7%`) e `AR25 2.49` (`-32.6%`), `4/4` stagioni. Dir `13.8°` (`-44.7%`), Raffiche `1.95 kn` (`-32.9%`), Nowcast `+1h 1.71` (`C50/C80 49.8/81.6%`), Onset `R5→R4` `42 min` (`-62.9%`), `Prefrontal AUC 0.864`. Zero-reg `8/8` (`0.0000 kn`), `6/6` invarianti, `0.93 MB`, `7.8 MB` RAM, `374 ms`. |
-| **T07** | Specialista R5 (Grecale / Tramontana) | `task/T07-specialist-grecale` | Punta · Medio/Alto | T02, T03 | `ready` | — |
-| **T08** | Integrazione Layer 0 + Specialisti in `cloud_run_v61/` e dashboard multi-regime | `task/T08-cloud-run-integration` | Punta · Alto | T03, T04 | `backlog` | — |
+| **T07** | Specialista R5 (Grecale / Tramontana) | `task/T07-specialist-grecale` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `b06529d` unito su `main` (`d289111`, `docs/handoffs/T07.md`): **`OVERALL_PROMOTION_GATE_PASS`** (`8/8` criteri, `5/5` invarianti). Blind 2026 `R5_synoptic_aut_inv`: `1.70 kn` (`T_0830`, bias `+0.08`) / `1.65` (`T_2200`) / `1.70` (`LIVE_1H`) vs `v6.1 2.53` (`-32.9%`) e `AR25 2.91` (`-41.6%`); 3h `1.20 kn` (`-41.6%`); Dir `14.4°` (`-38.7%`), WG `2.12 kn` (`-40%`), gsp `1.16 kn`. Vince su tutti gli strati (`R5_router_active 1.76/1.72` vs `2.97`, `LIVE_1H` vs `v6.1 St3 1.75` vs `1.95` e `Cov 54.6/83.4%` vs `27.4/28.9%`). Zero-reg `0.0000 kn` su `16/16` Giugno, `8/8` campioni e biforcazioni (`08/05, 22/04, 03/07`). `1.50 MB`, `11.8 MB` RAM, `467 ms`. |
+| **T08** | Integrazione Layer 0 + Specialisti in `cloud_run_v61/` e dashboard multi-regime | `task/T08-cloud-run-integration` | Punta · Alto | T03, T03b, T04, T04b, T05, T06, T07 | `ready` | Pronto al lancio (`Layer 0 v1.1` `T03+T03b` + Specialisti `R2/R3/R4/R5` + `T04` Shadow Mode + 6 CFR + Quercianella `TOS11000513`). |
 
 ---
 
@@ -58,7 +58,7 @@
 1. **Benchmark Unico 4-Stagioni (blind 2026):** nessuno specialista (`R2` vento, `R3`, `R4`, `R5`) viene promosso in `cloud_run_v61/` se non batte su blind 2026 sia i modelli NWP grezzi sia `Unified v6.1` sul proprio regime (`MAE vento kn`, `errore direzione °`, `timing rotazione min`), mantenendo zero regressione su `R1` (`GEMINI.md`).
 2. **Validazione Vento `R2` + Shadow Mode live:** prima di promuovere `T04` in produzione, verificare l'impatto reale del time-warping sul MAE vento di Vada 3950 sui fronti storici (es. `31/12/2026` + fronti `R2` 2025–2026) e accumulare log in **shadow mode** su Firestore sui prossimi fronti reali con radar/satellite live.
 3. **Ablazione Layer 0 (dopo `T03`):** testare l'aggiunta di `+3/4` punti sinottici esterni (`ANCONA/VENEZIA`, `MENORCA`, `CORSICA_W`, `LIONE`) e del 2° modello `ECMWF IFS` su Open-Meteo; promuovere solo se migliorano le metriche blind 2026 (specie `R3`/`R4`/`R5`).
-4. **Allineamento Stazioni CFR + Cloudflare Worker (in `T08`):** unificare le 6 CFR (`Gorgona`, `Volterra`, `Cecina`, `Montecatini V.C.`, `Castellina M.ma`, `Santermo`) + valutare logging passivo su Firestore delle 3 sentinelle sopravvento SW–S (`Capraia TOS03003145`, `Monte Perone Elba TOS11000511`, `Populonia TOS03002300`, tutte live 15m senza auth su CFR, ma su MeteoHub solo dal 2026) dietro `_toscana_get`, con 1 solo fetch ogni 15m e piena compatibilità con `Unified v6.1`.
+4. **Allineamento Stazioni CFR + Cloudflare Worker (in `T08`):** unificare le 6 CFR (`Gorgona`, `Volterra`, `Cecina`, `Montecatini V.C.`, `Castellina M.ma`, `Santermo`) + aggiungere **CFR Quercianella (`TOS11000513`, anemo + termo, `T07`)** + valutare logging passivo su Firestore delle 3 sentinelle sopravvento SW–S (`Capraia TOS03003145`, `Monte Perone Elba TOS11000511`, `Populonia TOS03002300`, tutte live 15m senza auth su CFR, ma su MeteoHub solo dal 2026) dietro `_toscana_get`, con 1 solo fetch ogni 15m e piena compatibilità con `Unified v6.1`.
 
 ---
 
