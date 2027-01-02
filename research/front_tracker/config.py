@@ -68,10 +68,22 @@ MESOSCALE_SENTINELS = {
     "tsc265":      {"name": "Livorno Calignaia",    "source": "meteonetwork", "lat": 43.475, "lon": 10.340, "role": "Costa NNW"},
     "tsc275":      {"name": "Rosignano Solvay",     "source": "meteonetwork", "lat": 43.393, "lon": 10.440, "role": "Costa Locale"},
     "tsc026":      {"name": "Ponsacco Valdera",     "source": "meteonetwork", "lat": 43.622, "lon": 10.630, "role": "Polo Termico"},
+    "TOS11000107": {"name": "Gorgona (CFR)",        "source": "cfr",          "lat": 43.428, "lon":  9.895, "role": "Mare Aperto WNW"},
+    "TOS03001665": {"name": "Volterra (CFR)",       "source": "cfr",          "lat": 43.401, "lon": 10.861, "role": "Collina 500m E"},
     "TOS11000002": {"name": "Cecina (CFR)",         "source": "cfr",          "lat": 43.314, "lon": 10.525, "role": "Entroterra E"},
     "TOS03002016": {"name": "Castellina M.ma",      "source": "cfr",          "lat": 43.412, "lon": 10.576, "role": "Collina ENE"},
     "TOS11000010": {"name": "Santermo (CFR)",       "source": "cfr",          "lat": 43.545, "lon": 10.640, "role": "Valico NNE"},
     "TOS01002131": {"name": "Montecatini V.C.",     "source": "cfr",          "lat": 43.393, "lon": 10.749, "role": "Val di Cecina"},
+}
+
+# Mapping compatibile con le 4 chiavi v6.1 (gorg/volt/mont/cec) + 2 estensioni mesoscala
+CFR_UNIFIED_KEYS = {
+    "gorg": "TOS11000107",
+    "volt": "TOS03001665",
+    "mont": "TOS01002131",
+    "cec":  "TOS11000002",
+    "cast": "TOS03002016",
+    "sant": "TOS11000010",
 }
 
 # Regioni MeteoNetwork per fetch bulk opzionale (se METEONETWORK_TOKEN abilita endpoint bulk)

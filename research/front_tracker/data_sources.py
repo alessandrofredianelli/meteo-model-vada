@@ -18,6 +18,7 @@ import struct
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import urlencode
 
 import numpy as np
 import requests
@@ -464,13 +465,46 @@ def _load_mnw_token() -> str:
     return ""
 
 
+_CFR_USER_AGENT = "MeteoModelVada/2.0 (FrontTracker CFR Unified)"
+
+
+def _toscana_get(
+    url: str,
+    params: dict[str, Any] | None = None,
+    timeout: float | tuple[float, float] = 10,
+    session: requests.Session | None = None,
+) -> requests.Response:
+    """
+    Fetch CFR/LaMMA URL via Cloudflare Worker proxy when TOSCANA_PROXY_URL and
+    TOSCANA_PROXY_TOKEN are configured, otherwise fallback to direct HTTP GET
+    (100% retrocompatibile con esecuzioni locali senza proxy).
+    """
+    target_url = f"{url}?{urlencode(params)}" if params else url
+    proxy_url = os.environ.get("TOSCANA_PROXY_URL", "").strip().rstrip("/")
+    proxy_token = os.environ.get("TOSCANA_PROXY_TOKEN", "").strip()
+    client = session if session is not None else requests
+
+    if proxy_url and proxy_token:
+        return client.get(
+            f"{proxy_url}/",
+            params={"url": target_url},
+            headers={"X-Proxy-Token": proxy_token, "User-Agent": _CFR_USER_AGENT},
+            timeout=timeout,
+        )
+    return client.get(target_url, headers={"User-Agent": _CFR_USER_AGENT}, timeout=timeout)
+
+
 def fetch_cfr_live_records() -> list[dict[str, Any]]:
-    """Scarica serie 15m (~40h, ora solare Etc/GMT-1) delle 4 stazioni CFR Toscana."""
+    """
+    Scarica serie 15m (~40h, ora solare Etc/GMT-1) delle 6 stazioni CFR Toscana unificate
+    (Gorgona, Volterra, Cecina, Castellina M.ma, Santermo, Montecatini V.C.),
+    con supporto opzionale Cloudflare Worker proxy (`TOSCANA_PROXY_URL`/`TOSCANA_PROXY_TOKEN`).
+    """
     if "cfr" in _SENTINEL_MEM_CACHE:
         return _SENTINEL_MEM_CACHE["cfr"]
 
     sess = requests.Session()
-    sess.headers.update({"User-Agent": "MeteoModelVada/1.0"})
+    sess.headers.update({"User-Agent": _CFR_USER_AGENT})
     url = "https://www.cfr.toscana.it/monitoraggio/dettaglio.php"
     records: list[dict[str, Any]] = []
 
@@ -480,7 +514,7 @@ def fetch_cfr_live_records() -> list[dict[str, Any]]:
         by_ts: dict[int, dict[str, Any]] = {}
         try:
             for stype in ("anemo", "termo", "igro"):
-                r = sess.get(url, params={"id": code, "type": stype}, timeout=10)
+                r = _toscana_get(url, params={"id": code, "type": stype}, timeout=10, session=sess)
                 if r.status_code != 200:
                     continue
                 for ts_str, v1, v2 in _CFR_ARRAY_RE.findall(r.text):
