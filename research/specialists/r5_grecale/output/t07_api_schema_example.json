@@ -1,0 +1,2022 @@
+{
+  "2026-01-20": {
+    "schema_version": "specialist_r5_v1.0",
+    "engine_key": "specialist_R5",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-01-20",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "specialist_r5_grecale_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "compatible_router_schema": "layer0_router_v1.0"
+    },
+    "day_summary": {
+      "r5_context": "synoptic_cold_apennine",
+      "layer0_route_unified_v61": false,
+      "ws_peak_kn": 25.2,
+      "wg_peak_kn": 32.9,
+      "gust_spread_max_kn": 8.1,
+      "mean_dP_padana_tir_hpa": 6.95,
+      "min_t850_anom_c": -0.78,
+      "max_dT_land_sea_c": -1.3
+    },
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "ws_kn": 24.9,
+        "ws_band50_kn": [
+          22.3,
+          27.4
+        ],
+        "ws_band80_kn": [
+          19.7,
+          30.1
+        ],
+        "wd_deg": 31,
+        "wg_kn": 32.1,
+        "wg_band50_kn": [
+          29.4,
+          34.8
+        ],
+        "wg_band80_kn": [
+          26.4,
+          37.8
+        ],
+        "gust_spread_kn": 7.2,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.05,
+          "dP_bologna_vada_hpa": 6.9,
+          "t850_anom_c": -0.78,
+          "dT_land_sea_c": -3.5,
+          "ne925_vada_kn": 22.7,
+          "downslope_index": 166.0
+        },
+        "layer0_w_specialist_R5": 0.9662
+      },
+      {
+        "hour_solare": "07:00",
+        "ws_kn": 25.2,
+        "ws_band50_kn": [
+          22.5,
+          28.0
+        ],
+        "ws_band80_kn": [
+          19.6,
+          30.8
+        ],
+        "wd_deg": 32,
+        "wg_kn": 32.8,
+        "wg_band50_kn": [
+          29.9,
+          35.7
+        ],
+        "wg_band80_kn": [
+          26.8,
+          38.9
+        ],
+        "gust_spread_kn": 7.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.2,
+          "dP_bologna_vada_hpa": 7.1,
+          "t850_anom_c": -0.08,
+          "dT_land_sea_c": -3.7,
+          "ne925_vada_kn": 21.8,
+          "downslope_index": 157.5
+        },
+        "layer0_w_specialist_R5": 0.9662
+      },
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 25.2,
+        "ws_band50_kn": [
+          22.6,
+          27.9
+        ],
+        "ws_band80_kn": [
+          19.9,
+          30.6
+        ],
+        "wd_deg": 31,
+        "wg_kn": 32.9,
+        "wg_band50_kn": [
+          30.1,
+          35.7
+        ],
+        "wg_band80_kn": [
+          27.1,
+          38.8
+        ],
+        "gust_spread_kn": 7.7,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.3,
+          "dP_bologna_vada_hpa": 7.1,
+          "t850_anom_c": 0.32,
+          "dT_land_sea_c": -4.0,
+          "ne925_vada_kn": 24.3,
+          "downslope_index": 174.6
+        },
+        "layer0_w_specialist_R5": 0.9662
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 25.1,
+        "ws_band50_kn": [
+          22.9,
+          27.4
+        ],
+        "ws_band80_kn": [
+          20.6,
+          29.7
+        ],
+        "wd_deg": 30,
+        "wg_kn": 32.6,
+        "wg_band50_kn": [
+          30.1,
+          35.1
+        ],
+        "wg_band80_kn": [
+          27.4,
+          37.7
+        ],
+        "gust_spread_kn": 7.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.45,
+          "dP_bologna_vada_hpa": 7.2,
+          "t850_anom_c": 0.62,
+          "dT_land_sea_c": -3.5,
+          "ne925_vada_kn": 27.0,
+          "downslope_index": 194.9
+        },
+        "layer0_w_specialist_R5": 0.9606
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 24.5,
+        "ws_band50_kn": [
+          22.1,
+          26.9
+        ],
+        "ws_band80_kn": [
+          19.6,
+          29.3
+        ],
+        "wd_deg": 32,
+        "wg_kn": 31.7,
+        "wg_band50_kn": [
+          29.1,
+          34.2
+        ],
+        "wg_band80_kn": [
+          26.3,
+          37.1
+        ],
+        "gust_spread_kn": 7.2,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.8,
+          "dP_bologna_vada_hpa": 7.5,
+          "t850_anom_c": 1.52,
+          "dT_land_sea_c": -2.3,
+          "ne925_vada_kn": 26.5,
+          "downslope_index": 191.2
+        },
+        "layer0_w_specialist_R5": 0.9606
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 24.3,
+        "ws_band50_kn": [
+          21.9,
+          26.7
+        ],
+        "ws_band80_kn": [
+          19.5,
+          29.1
+        ],
+        "wd_deg": 32,
+        "wg_kn": 31.6,
+        "wg_band50_kn": [
+          29.0,
+          34.2
+        ],
+        "wg_band80_kn": [
+          26.2,
+          37.0
+        ],
+        "gust_spread_kn": 7.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.8,
+          "dP_bologna_vada_hpa": 7.5,
+          "t850_anom_c": 1.32,
+          "dT_land_sea_c": -1.5,
+          "ne925_vada_kn": 27.8,
+          "downslope_index": 202.5
+        },
+        "layer0_w_specialist_R5": 0.9606
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 24.3,
+        "ws_band50_kn": [
+          21.9,
+          26.7
+        ],
+        "ws_band80_kn": [
+          19.4,
+          29.1
+        ],
+        "wd_deg": 32,
+        "wg_kn": 31.5,
+        "wg_band50_kn": [
+          28.9,
+          34.1
+        ],
+        "wg_band80_kn": [
+          26.1,
+          36.9
+        ],
+        "gust_spread_kn": 7.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.6,
+          "dP_bologna_vada_hpa": 7.4,
+          "t850_anom_c": 0.92,
+          "dT_land_sea_c": -1.3,
+          "ne925_vada_kn": 27.2,
+          "downslope_index": 197.5
+        },
+        "layer0_w_specialist_R5": 0.9412
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 23.8,
+        "ws_band50_kn": [
+          21.5,
+          26.0
+        ],
+        "ws_band80_kn": [
+          19.2,
+          28.3
+        ],
+        "wd_deg": 36,
+        "wg_kn": 31.7,
+        "wg_band50_kn": [
+          29.2,
+          34.3
+        ],
+        "wg_band80_kn": [
+          26.5,
+          37.0
+        ],
+        "gust_spread_kn": 8.0,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.45,
+          "dP_bologna_vada_hpa": 7.3,
+          "t850_anom_c": 0.62,
+          "dT_land_sea_c": -1.7,
+          "ne925_vada_kn": 24.4,
+          "downslope_index": 176.0
+        },
+        "layer0_w_specialist_R5": 0.9412
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 23.4,
+        "ws_band50_kn": [
+          21.0,
+          25.7
+        ],
+        "ws_band80_kn": [
+          18.6,
+          28.1
+        ],
+        "wd_deg": 32,
+        "wg_kn": 30.5,
+        "wg_band50_kn": [
+          28.0,
+          33.1
+        ],
+        "wg_band80_kn": [
+          25.2,
+          35.9
+        ],
+        "gust_spread_kn": 7.2,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 7.15,
+          "dP_bologna_vada_hpa": 7.1,
+          "t850_anom_c": 0.42,
+          "dT_land_sea_c": -1.9,
+          "ne925_vada_kn": 23.9,
+          "downslope_index": 167.2
+        },
+        "layer0_w_specialist_R5": 0.9412
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 24.2,
+        "ws_band50_kn": [
+          22.0,
+          26.4
+        ],
+        "ws_band80_kn": [
+          19.8,
+          28.6
+        ],
+        "wd_deg": 33,
+        "wg_kn": 32.0,
+        "wg_band50_kn": [
+          29.5,
+          34.4
+        ],
+        "wg_band80_kn": [
+          26.9,
+          37.1
+        ],
+        "gust_spread_kn": 7.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 6.9,
+          "dP_bologna_vada_hpa": 6.8,
+          "t850_anom_c": 0.12,
+          "dT_land_sea_c": -2.5,
+          "ne925_vada_kn": 25.4,
+          "downslope_index": 174.0
+        },
+        "layer0_w_specialist_R5": 0.9578
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 23.7,
+        "ws_band50_kn": [
+          21.3,
+          26.1
+        ],
+        "ws_band80_kn": [
+          18.9,
+          28.6
+        ],
+        "wd_deg": 31,
+        "wg_kn": 31.5,
+        "wg_band50_kn": [
+          28.9,
+          34.2
+        ],
+        "wg_band80_kn": [
+          26.0,
+          37.0
+        ],
+        "gust_spread_kn": 7.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 6.45,
+          "dP_bologna_vada_hpa": 6.5,
+          "t850_anom_c": 0.02,
+          "dT_land_sea_c": -3.3,
+          "ne925_vada_kn": 24.3,
+          "downslope_index": 156.9
+        },
+        "layer0_w_specialist_R5": 0.9578
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 23.6,
+        "ws_band50_kn": [
+          20.9,
+          26.3
+        ],
+        "ws_band80_kn": [
+          18.1,
+          29.1
+        ],
+        "wd_deg": 28,
+        "wg_kn": 31.4,
+        "wg_band50_kn": [
+          28.5,
+          34.3
+        ],
+        "wg_band80_kn": [
+          25.3,
+          37.4
+        ],
+        "gust_spread_kn": 7.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 6.4,
+          "dP_bologna_vada_hpa": 6.4,
+          "t850_anom_c": 0.12,
+          "dT_land_sea_c": -4.2,
+          "ne925_vada_kn": 26.0,
+          "downslope_index": 165.4
+        },
+        "layer0_w_specialist_R5": 0.9578
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 23.1,
+        "ws_band50_kn": [
+          20.5,
+          25.8
+        ],
+        "ws_band80_kn": [
+          17.7,
+          28.6
+        ],
+        "wd_deg": 30,
+        "wg_kn": 31.3,
+        "wg_band50_kn": [
+          28.4,
+          34.2
+        ],
+        "wg_band80_kn": [
+          25.2,
+          37.4
+        ],
+        "gust_spread_kn": 8.1,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 5.9,
+          "dP_bologna_vada_hpa": 5.9,
+          "t850_anom_c": -0.28,
+          "dT_land_sea_c": -4.8,
+          "ne925_vada_kn": 27.8,
+          "downslope_index": 166.1
+        },
+        "layer0_w_specialist_R5": 0.9631
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 22.6,
+        "ws_band50_kn": [
+          20.2,
+          25.1
+        ],
+        "ws_band80_kn": [
+          17.7,
+          27.6
+        ],
+        "wd_deg": 31,
+        "wg_kn": 30.3,
+        "wg_band50_kn": [
+          27.6,
+          32.9
+        ],
+        "wg_band80_kn": [
+          24.7,
+          35.8
+        ],
+        "gust_spread_kn": 7.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 6.0,
+          "dP_bologna_vada_hpa": 6.0,
+          "t850_anom_c": -0.28,
+          "dT_land_sea_c": -4.8,
+          "ne925_vada_kn": 28.8,
+          "downslope_index": 175.4
+        },
+        "layer0_w_specialist_R5": 0.9631
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 22.7,
+        "ws_band50_kn": [
+          20.2,
+          25.3
+        ],
+        "ws_band80_kn": [
+          17.6,
+          27.9
+        ],
+        "wd_deg": 31,
+        "wg_kn": 30.8,
+        "wg_band50_kn": [
+          28.0,
+          33.6
+        ],
+        "wg_band80_kn": [
+          24.9,
+          36.6
+        ],
+        "gust_spread_kn": 8.0,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 5.8,
+          "dP_bologna_vada_hpa": 5.8,
+          "t850_anom_c": -0.68,
+          "dT_land_sea_c": -4.7,
+          "ne925_vada_kn": 29.3,
+          "downslope_index": 176.0
+        },
+        "layer0_w_specialist_R5": 0.9631
+      }
+    ]
+  },
+  "2026-10-12": {
+    "schema_version": "specialist_r5_v1.0",
+    "engine_key": "specialist_R5",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-10-12",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "specialist_r5_grecale_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "compatible_router_schema": "layer0_router_v1.0"
+    },
+    "day_summary": {
+      "r5_context": "thermal_or_mixed_r5",
+      "layer0_route_unified_v61": false,
+      "ws_peak_kn": 19.4,
+      "wg_peak_kn": 26.2,
+      "gust_spread_max_kn": 6.9,
+      "mean_dP_padana_tir_hpa": 2.58,
+      "min_t850_anom_c": -0.2,
+      "max_dT_land_sea_c": 2.6
+    },
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "ws_kn": 7.8,
+        "ws_band50_kn": [
+          5.8,
+          9.8
+        ],
+        "ws_band80_kn": [
+          3.8,
+          11.8
+        ],
+        "wd_deg": 57,
+        "wg_kn": 11.9,
+        "wg_band50_kn": [
+          9.7,
+          14.0
+        ],
+        "wg_band80_kn": [
+          7.8,
+          16.4
+        ],
+        "gust_spread_kn": 4.1,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.25,
+          "dP_bologna_vada_hpa": 1.1,
+          "t850_anom_c": -0.2,
+          "dT_land_sea_c": -4.0,
+          "ne925_vada_kn": -11.7,
+          "downslope_index": 0.0
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "07:00",
+        "ws_kn": 7.1,
+        "ws_band50_kn": [
+          5.3,
+          9.0
+        ],
+        "ws_band80_kn": [
+          3.4,
+          10.9
+        ],
+        "wd_deg": 60,
+        "wg_kn": 10.7,
+        "wg_band50_kn": [
+          8.6,
+          12.7
+        ],
+        "wg_band80_kn": [
+          7.1,
+          14.9
+        ],
+        "gust_spread_kn": 3.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.35,
+          "dP_bologna_vada_hpa": 1.3,
+          "t850_anom_c": 0.1,
+          "dT_land_sea_c": -3.9,
+          "ne925_vada_kn": -8.5,
+          "downslope_index": 0.0
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 7.1,
+        "ws_band50_kn": [
+          5.6,
+          8.7
+        ],
+        "ws_band80_kn": [
+          3.9,
+          10.3
+        ],
+        "wd_deg": 63,
+        "wg_kn": 10.5,
+        "wg_band50_kn": [
+          8.7,
+          12.3
+        ],
+        "wg_band80_kn": [
+          7.1,
+          14.2
+        ],
+        "gust_spread_kn": 3.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.7,
+          "dP_bologna_vada_hpa": 1.5,
+          "t850_anom_c": 0.1,
+          "dT_land_sea_c": -2.9,
+          "ne925_vada_kn": -6.6,
+          "downslope_index": 0.0
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 6.9,
+        "ws_band50_kn": [
+          5.4,
+          8.4
+        ],
+        "ws_band80_kn": [
+          3.9,
+          9.9
+        ],
+        "wd_deg": 52,
+        "wg_kn": 10.3,
+        "wg_band50_kn": [
+          8.6,
+          12.0
+        ],
+        "wg_band80_kn": [
+          6.9,
+          13.9
+        ],
+        "gust_spread_kn": 3.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.15,
+          "dP_bologna_vada_hpa": 1.9,
+          "t850_anom_c": 0.1,
+          "dT_land_sea_c": -1.1,
+          "ne925_vada_kn": -3.8,
+          "downslope_index": 0.0
+        },
+        "layer0_w_specialist_R5": 0.613
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 6.4,
+        "ws_band50_kn": [
+          5.2,
+          7.6
+        ],
+        "ws_band80_kn": [
+          4.0,
+          8.8
+        ],
+        "wd_deg": 58,
+        "wg_kn": 9.7,
+        "wg_band50_kn": [
+          8.2,
+          11.2
+        ],
+        "wg_band80_kn": [
+          6.6,
+          12.8
+        ],
+        "gust_spread_kn": 3.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.4,
+          "dP_bologna_vada_hpa": 2.2,
+          "t850_anom_c": 0.4,
+          "dT_land_sea_c": 0.4,
+          "ne925_vada_kn": 0.8,
+          "downslope_index": 1.9
+        },
+        "layer0_w_specialist_R5": 0.613
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 7.5,
+        "ws_band50_kn": [
+          6.1,
+          8.9
+        ],
+        "ws_band80_kn": [
+          4.6,
+          10.4
+        ],
+        "wd_deg": 25,
+        "wg_kn": 11.8,
+        "wg_band50_kn": [
+          10.1,
+          13.6
+        ],
+        "wg_band80_kn": [
+          8.1,
+          15.5
+        ],
+        "gust_spread_kn": 4.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.8,
+          "dP_bologna_vada_hpa": 2.5,
+          "t850_anom_c": 0.3,
+          "dT_land_sea_c": 1.7,
+          "ne925_vada_kn": 7.0,
+          "downslope_index": 19.4
+        },
+        "layer0_w_specialist_R5": 0.613
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 11.5,
+        "ws_band50_kn": [
+          9.3,
+          13.7
+        ],
+        "ws_band80_kn": [
+          7.1,
+          15.9
+        ],
+        "wd_deg": 19,
+        "wg_kn": 17.5,
+        "wg_band50_kn": [
+          15.0,
+          19.9
+        ],
+        "wg_band80_kn": [
+          12.3,
+          22.6
+        ],
+        "gust_spread_kn": 5.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.2,
+          "dP_bologna_vada_hpa": 2.8,
+          "t850_anom_c": 0.6,
+          "dT_land_sea_c": 2.6,
+          "ne925_vada_kn": 12.7,
+          "downslope_index": 39.5
+        },
+        "layer0_w_specialist_R5": 0.9348
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 14.1,
+        "ws_band50_kn": [
+          12.2,
+          15.9
+        ],
+        "ws_band80_kn": [
+          10.3,
+          17.9
+        ],
+        "wd_deg": 31,
+        "wg_kn": 20.6,
+        "wg_band50_kn": [
+          18.4,
+          22.9
+        ],
+        "wg_band80_kn": [
+          16.0,
+          25.3
+        ],
+        "gust_spread_kn": 6.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.8,
+          "dP_bologna_vada_hpa": 3.5,
+          "t850_anom_c": 0.8,
+          "dT_land_sea_c": 2.6,
+          "ne925_vada_kn": 13.9,
+          "downslope_index": 50.6
+        },
+        "layer0_w_specialist_R5": 0.9348
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 16.2,
+        "ws_band50_kn": [
+          14.3,
+          18.1
+        ],
+        "ws_band80_kn": [
+          12.4,
+          20.1
+        ],
+        "wd_deg": 37,
+        "wg_kn": 22.8,
+        "wg_band50_kn": [
+          20.6,
+          25.1
+        ],
+        "wg_band80_kn": [
+          18.1,
+          27.5
+        ],
+        "gust_spread_kn": 6.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.55,
+          "dP_bologna_vada_hpa": 3.4,
+          "t850_anom_c": 0.7,
+          "dT_land_sea_c": 1.7,
+          "ne925_vada_kn": 16.4,
+          "downslope_index": 56.0
+        },
+        "layer0_w_specialist_R5": 0.9348
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 17.8,
+        "ws_band50_kn": [
+          15.5,
+          20.0
+        ],
+        "ws_band80_kn": [
+          13.2,
+          22.3
+        ],
+        "wd_deg": 32,
+        "wg_kn": 24.7,
+        "wg_band50_kn": [
+          22.1,
+          27.2
+        ],
+        "wg_band80_kn": [
+          19.4,
+          29.9
+        ],
+        "gust_spread_kn": 6.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.35,
+          "dP_bologna_vada_hpa": 3.1,
+          "t850_anom_c": 0.8,
+          "dT_land_sea_c": 0.6,
+          "ne925_vada_kn": 19.8,
+          "downslope_index": 63.7
+        },
+        "layer0_w_specialist_R5": 0.9655
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 19.4,
+        "ws_band50_kn": [
+          17.2,
+          21.5
+        ],
+        "ws_band80_kn": [
+          14.9,
+          23.8
+        ],
+        "wd_deg": 32,
+        "wg_kn": 26.2,
+        "wg_band50_kn": [
+          23.7,
+          28.6
+        ],
+        "wg_band80_kn": [
+          21.1,
+          31.2
+        ],
+        "gust_spread_kn": 6.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.95,
+          "dP_bologna_vada_hpa": 3.0,
+          "t850_anom_c": 0.6,
+          "dT_land_sea_c": -1.2,
+          "ne925_vada_kn": 23.1,
+          "downslope_index": 66.2
+        },
+        "layer0_w_specialist_R5": 0.9655
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 18.4,
+        "ws_band50_kn": [
+          16.0,
+          20.8
+        ],
+        "ws_band80_kn": [
+          13.5,
+          23.3
+        ],
+        "wd_deg": 29,
+        "wg_kn": 24.9,
+        "wg_band50_kn": [
+          22.3,
+          27.6
+        ],
+        "wg_band80_kn": [
+          19.5,
+          30.4
+        ],
+        "gust_spread_kn": 6.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.7,
+          "dP_bologna_vada_hpa": 2.7,
+          "t850_anom_c": 0.2,
+          "dT_land_sea_c": -2.2,
+          "ne925_vada_kn": 20.7,
+          "downslope_index": 55.4
+        },
+        "layer0_w_specialist_R5": 0.9655
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 18.4,
+        "ws_band50_kn": [
+          16.3,
+          20.5
+        ],
+        "ws_band80_kn": [
+          14.1,
+          22.6
+        ],
+        "wd_deg": 31,
+        "wg_kn": 24.9,
+        "wg_band50_kn": [
+          22.5,
+          27.3
+        ],
+        "wg_band80_kn": [
+          20.0,
+          29.8
+        ],
+        "gust_spread_kn": 6.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.55,
+          "dP_bologna_vada_hpa": 2.6,
+          "t850_anom_c": 0.3,
+          "dT_land_sea_c": -3.7,
+          "ne925_vada_kn": 20.4,
+          "downslope_index": 51.3
+        },
+        "layer0_w_specialist_R5": 0.9426
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 18.9,
+        "ws_band50_kn": [
+          17.0,
+          20.9
+        ],
+        "ws_band80_kn": [
+          15.0,
+          22.9
+        ],
+        "wd_deg": 33,
+        "wg_kn": 25.5,
+        "wg_band50_kn": [
+          23.3,
+          27.7
+        ],
+        "wg_band80_kn": [
+          20.8,
+          30.2
+        ],
+        "gust_spread_kn": 6.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.5,
+          "dP_bologna_vada_hpa": 2.5,
+          "t850_anom_c": 0.7,
+          "dT_land_sea_c": -4.2,
+          "ne925_vada_kn": 18.8,
+          "downslope_index": 45.3
+        },
+        "layer0_w_specialist_R5": 0.9426
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 18.2,
+        "ws_band50_kn": [
+          16.4,
+          19.9
+        ],
+        "ws_band80_kn": [
+          14.6,
+          21.8
+        ],
+        "wd_deg": 33,
+        "wg_kn": 24.0,
+        "wg_band50_kn": [
+          22.0,
+          26.1
+        ],
+        "wg_band80_kn": [
+          19.8,
+          28.3
+        ],
+        "gust_spread_kn": 5.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.5,
+          "dP_bologna_vada_hpa": 2.5,
+          "t850_anom_c": 0.8,
+          "dT_land_sea_c": -4.0,
+          "ne925_vada_kn": 22.1,
+          "downslope_index": 53.0
+        },
+        "layer0_w_specialist_R5": 0.9426
+      }
+    ]
+  },
+  "2026-04-22": {
+    "schema_version": "specialist_r5_v1.0",
+    "engine_key": "specialist_R5",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-04-22",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "specialist_r5_grecale_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "compatible_router_schema": "layer0_router_v1.0"
+    },
+    "day_summary": {
+      "r5_context": "synoptic_cold_apennine",
+      "layer0_route_unified_v61": true,
+      "ws_peak_kn": 20.0,
+      "wg_peak_kn": 26.7,
+      "gust_spread_max_kn": 7.4,
+      "mean_dP_padana_tir_hpa": 2.87,
+      "min_t850_anom_c": -2.02,
+      "max_dT_land_sea_c": 2.1
+    },
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "ws_kn": 15.6,
+        "ws_band50_kn": [
+          13.5,
+          17.7
+        ],
+        "ws_band80_kn": [
+          11.3,
+          19.9
+        ],
+        "wd_deg": 34,
+        "wg_kn": 22.4,
+        "wg_band50_kn": [
+          20.0,
+          24.8
+        ],
+        "wg_band80_kn": [
+          17.3,
+          27.5
+        ],
+        "gust_spread_kn": 6.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.6,
+          "dP_bologna_vada_hpa": 3.4,
+          "t850_anom_c": -0.92,
+          "dT_land_sea_c": -2.0,
+          "ne925_vada_kn": 10.8,
+          "downslope_index": 40.5
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "07:00",
+        "ws_kn": 15.1,
+        "ws_band50_kn": [
+          12.9,
+          17.2
+        ],
+        "ws_band80_kn": [
+          10.6,
+          19.5
+        ],
+        "wd_deg": 38,
+        "wg_kn": 22.5,
+        "wg_band50_kn": [
+          19.9,
+          25.1
+        ],
+        "wg_band80_kn": [
+          17.1,
+          27.9
+        ],
+        "gust_spread_kn": 7.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.75,
+          "dP_bologna_vada_hpa": 3.5,
+          "t850_anom_c": -1.32,
+          "dT_land_sea_c": -1.7,
+          "ne925_vada_kn": 14.2,
+          "downslope_index": 56.6
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 14.5,
+        "ws_band50_kn": [
+          12.6,
+          16.4
+        ],
+        "ws_band80_kn": [
+          10.7,
+          18.3
+        ],
+        "wd_deg": 40,
+        "wg_kn": 20.9,
+        "wg_band50_kn": [
+          18.7,
+          23.1
+        ],
+        "wg_band80_kn": [
+          16.3,
+          25.5
+        ],
+        "gust_spread_kn": 6.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.7,
+          "dP_bologna_vada_hpa": 3.4,
+          "t850_anom_c": -1.12,
+          "dT_land_sea_c": -0.9,
+          "ne925_vada_kn": 15.5,
+          "downslope_index": 60.5
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 13.6,
+        "ws_band50_kn": [
+          11.8,
+          15.5
+        ],
+        "ws_band80_kn": [
+          9.9,
+          17.4
+        ],
+        "wd_deg": 44,
+        "wg_kn": 19.8,
+        "wg_band50_kn": [
+          17.6,
+          22.0
+        ],
+        "wg_band80_kn": [
+          15.3,
+          24.4
+        ],
+        "gust_spread_kn": 6.2,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.45,
+          "dP_bologna_vada_hpa": 3.2,
+          "t850_anom_c": -1.02,
+          "dT_land_sea_c": 0.6,
+          "ne925_vada_kn": 18.6,
+          "downslope_index": 67.4
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 15.3,
+        "ws_band50_kn": [
+          13.3,
+          17.3
+        ],
+        "ws_band80_kn": [
+          11.3,
+          19.3
+        ],
+        "wd_deg": 44,
+        "wg_kn": 22.1,
+        "wg_band50_kn": [
+          19.8,
+          24.5
+        ],
+        "wg_band80_kn": [
+          17.2,
+          27.0
+        ],
+        "gust_spread_kn": 6.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.05,
+          "dP_bologna_vada_hpa": 2.8,
+          "t850_anom_c": -1.12,
+          "dT_land_sea_c": 1.1,
+          "ne925_vada_kn": 20.7,
+          "downslope_index": 66.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 15.9,
+        "ws_band50_kn": [
+          14.0,
+          17.9
+        ],
+        "ws_band80_kn": [
+          12.0,
+          19.9
+        ],
+        "wd_deg": 40,
+        "wg_kn": 22.7,
+        "wg_band50_kn": [
+          20.4,
+          25.0
+        ],
+        "wg_band80_kn": [
+          17.9,
+          27.5
+        ],
+        "gust_spread_kn": 6.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.0,
+          "dP_bologna_vada_hpa": 2.8,
+          "t850_anom_c": -1.52,
+          "dT_land_sea_c": 1.4,
+          "ne925_vada_kn": 17.1,
+          "downslope_index": 55.4
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 16.3,
+        "ws_band50_kn": [
+          14.4,
+          18.2
+        ],
+        "ws_band80_kn": [
+          12.4,
+          20.2
+        ],
+        "wd_deg": 37,
+        "wg_kn": 23.5,
+        "wg_band50_kn": [
+          21.2,
+          25.8
+        ],
+        "wg_band80_kn": [
+          18.7,
+          28.3
+        ],
+        "gust_spread_kn": 7.1,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.05,
+          "dP_bologna_vada_hpa": 2.9,
+          "t850_anom_c": -1.72,
+          "dT_land_sea_c": 1.7,
+          "ne925_vada_kn": 16.0,
+          "downslope_index": 52.9
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 17.9,
+        "ws_band50_kn": [
+          15.8,
+          20.0
+        ],
+        "ws_band80_kn": [
+          13.6,
+          22.2
+        ],
+        "wd_deg": 35,
+        "wg_kn": 25.0,
+        "wg_band50_kn": [
+          22.6,
+          27.5
+        ],
+        "wg_band80_kn": [
+          20.0,
+          30.1
+        ],
+        "gust_spread_kn": 7.1,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.0,
+          "dP_bologna_vada_hpa": 2.9,
+          "t850_anom_c": -1.62,
+          "dT_land_sea_c": 1.9,
+          "ne925_vada_kn": 18.7,
+          "downslope_index": 60.8
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 19.4,
+        "ws_band50_kn": [
+          17.3,
+          21.5
+        ],
+        "ws_band80_kn": [
+          15.1,
+          23.7
+        ],
+        "wd_deg": 36,
+        "wg_kn": 26.3,
+        "wg_band50_kn": [
+          23.9,
+          28.7
+        ],
+        "wg_band80_kn": [
+          21.3,
+          31.3
+        ],
+        "gust_spread_kn": 6.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.95,
+          "dP_bologna_vada_hpa": 3.0,
+          "t850_anom_c": -1.62,
+          "dT_land_sea_c": 1.7,
+          "ne925_vada_kn": 20.0,
+          "downslope_index": 63.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 20.0,
+        "ws_band50_kn": [
+          17.9,
+          22.0
+        ],
+        "ws_band80_kn": [
+          15.8,
+          24.1
+        ],
+        "wd_deg": 40,
+        "wg_kn": 26.7,
+        "wg_band50_kn": [
+          24.4,
+          29.0
+        ],
+        "wg_band80_kn": [
+          21.9,
+          31.5
+        ],
+        "gust_spread_kn": 6.7,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.8,
+          "dP_bologna_vada_hpa": 2.9,
+          "t850_anom_c": -1.62,
+          "dT_land_sea_c": 2.0,
+          "ne925_vada_kn": 21.9,
+          "downslope_index": 66.3
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 18.6,
+        "ws_band50_kn": [
+          16.6,
+          20.6
+        ],
+        "ws_band80_kn": [
+          14.5,
+          22.7
+        ],
+        "wd_deg": 39,
+        "wg_kn": 26.0,
+        "wg_band50_kn": [
+          23.7,
+          28.4
+        ],
+        "wg_band80_kn": [
+          21.1,
+          31.0
+        ],
+        "gust_spread_kn": 7.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.4,
+          "dP_bologna_vada_hpa": 2.5,
+          "t850_anom_c": -1.52,
+          "dT_land_sea_c": 2.1,
+          "ne925_vada_kn": 20.0,
+          "downslope_index": 51.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 18.0,
+        "ws_band50_kn": [
+          16.0,
+          20.0
+        ],
+        "ws_band80_kn": [
+          13.9,
+          22.1
+        ],
+        "wd_deg": 36,
+        "wg_kn": 25.0,
+        "wg_band50_kn": [
+          22.6,
+          27.3
+        ],
+        "wg_band80_kn": [
+          20.1,
+          29.9
+        ],
+        "gust_spread_kn": 7.0,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.35,
+          "dP_bologna_vada_hpa": 2.5,
+          "t850_anom_c": -1.52,
+          "dT_land_sea_c": 0.9,
+          "ne925_vada_kn": 21.0,
+          "downslope_index": 53.1
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 16.8,
+        "ws_band50_kn": [
+          14.7,
+          18.8
+        ],
+        "ws_band80_kn": [
+          12.6,
+          20.9
+        ],
+        "wd_deg": 36,
+        "wg_kn": 23.7,
+        "wg_band50_kn": [
+          21.3,
+          26.1
+        ],
+        "wg_band80_kn": [
+          18.7,
+          28.7
+        ],
+        "gust_spread_kn": 6.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.05,
+          "dP_bologna_vada_hpa": 2.3,
+          "t850_anom_c": -1.22,
+          "dT_land_sea_c": -0.3,
+          "ne925_vada_kn": 21.5,
+          "downslope_index": 46.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 17.4,
+        "ws_band50_kn": [
+          15.3,
+          19.5
+        ],
+        "ws_band80_kn": [
+          13.1,
+          21.6
+        ],
+        "wd_deg": 35,
+        "wg_kn": 23.4,
+        "wg_band50_kn": [
+          21.1,
+          25.8
+        ],
+        "wg_band80_kn": [
+          18.5,
+          28.3
+        ],
+        "gust_spread_kn": 6.1,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.0,
+          "dP_bologna_vada_hpa": 2.3,
+          "t850_anom_c": -1.52,
+          "dT_land_sea_c": -2.0,
+          "ne925_vada_kn": 23.2,
+          "downslope_index": 49.8
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 16.2,
+        "ws_band50_kn": [
+          14.3,
+          18.2
+        ],
+        "ws_band80_kn": [
+          12.3,
+          20.2
+        ],
+        "wd_deg": 37,
+        "wg_kn": 22.6,
+        "wg_band50_kn": [
+          20.3,
+          24.8
+        ],
+        "wg_band80_kn": [
+          17.8,
+          27.3
+        ],
+        "gust_spread_kn": 6.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.9,
+          "dP_bologna_vada_hpa": 2.1,
+          "t850_anom_c": -2.02,
+          "dT_land_sea_c": -3.7,
+          "ne925_vada_kn": 25.6,
+          "downslope_index": 53.5
+        },
+        "layer0_w_specialist_R5": 0.0
+      }
+    ]
+  },
+  "2026-05-08": {
+    "schema_version": "specialist_r5_v1.0",
+    "engine_key": "specialist_R5",
+    "timezone": "Etc/GMT-1",
+    "date": "2026-05-08",
+    "checkpoint_id": "T_0830",
+    "issued_at_solare_hm": "08:30",
+    "model_meta": {
+      "version": "specialist_r5_grecale_v1.0",
+      "trained_on": "2025-01-01..2025-12-31 (strict walk-forward blind to 2026)",
+      "compatible_router_schema": "layer0_router_v1.0"
+    },
+    "day_summary": {
+      "r5_context": "thermal_or_mixed_r5",
+      "layer0_route_unified_v61": true,
+      "ws_peak_kn": 13.9,
+      "wg_peak_kn": 20.5,
+      "gust_spread_max_kn": 6.5,
+      "mean_dP_padana_tir_hpa": 2.07,
+      "min_t850_anom_c": -1.12,
+      "max_dT_land_sea_c": 4.3
+    },
+    "hourly_1h": [
+      {
+        "hour_solare": "06:00",
+        "ws_kn": 6.0,
+        "ws_band50_kn": [
+          4.1,
+          7.8
+        ],
+        "ws_band80_kn": [
+          2.1,
+          9.8
+        ],
+        "wd_deg": 47,
+        "wg_kn": 11.4,
+        "wg_band50_kn": [
+          9.1,
+          13.6
+        ],
+        "wg_band80_kn": [
+          6.6,
+          16.1
+        ],
+        "gust_spread_kn": 5.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.25,
+          "dP_bologna_vada_hpa": 3.2,
+          "t850_anom_c": -0.12,
+          "dT_land_sea_c": -5.1,
+          "ne925_vada_kn": 14.1,
+          "downslope_index": 46.1
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "07:00",
+        "ws_kn": 10.2,
+        "ws_band50_kn": [
+          7.7,
+          12.6
+        ],
+        "ws_band80_kn": [
+          5.2,
+          15.1
+        ],
+        "wd_deg": 34,
+        "wg_kn": 15.5,
+        "wg_band50_kn": [
+          12.8,
+          18.1
+        ],
+        "wg_band80_kn": [
+          10.2,
+          21.0
+        ],
+        "gust_spread_kn": 5.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.45,
+          "dP_bologna_vada_hpa": 3.4,
+          "t850_anom_c": -0.22,
+          "dT_land_sea_c": -3.6,
+          "ne925_vada_kn": 15.7,
+          "downslope_index": 54.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "08:00",
+        "ws_kn": 13.0,
+        "ws_band50_kn": [
+          10.5,
+          15.4
+        ],
+        "ws_band80_kn": [
+          8.1,
+          17.9
+        ],
+        "wd_deg": 22,
+        "wg_kn": 19.2,
+        "wg_band50_kn": [
+          16.5,
+          21.8
+        ],
+        "wg_band80_kn": [
+          13.6,
+          24.7
+        ],
+        "gust_spread_kn": 6.2,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.45,
+          "dP_bologna_vada_hpa": 3.4,
+          "t850_anom_c": -0.52,
+          "dT_land_sea_c": -0.7,
+          "ne925_vada_kn": 15.6,
+          "downslope_index": 55.1
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "09:00",
+        "ws_kn": 13.9,
+        "ws_band50_kn": [
+          11.8,
+          16.1
+        ],
+        "ws_band80_kn": [
+          9.7,
+          18.2
+        ],
+        "wd_deg": 27,
+        "wg_kn": 20.5,
+        "wg_band50_kn": [
+          18.0,
+          22.9
+        ],
+        "wg_band80_kn": [
+          15.4,
+          25.6
+        ],
+        "gust_spread_kn": 6.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.25,
+          "dP_bologna_vada_hpa": 3.0,
+          "t850_anom_c": -0.12,
+          "dT_land_sea_c": 2.0,
+          "ne925_vada_kn": 15.4,
+          "downslope_index": 50.2
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "10:00",
+        "ws_kn": 13.4,
+        "ws_band50_kn": [
+          11.4,
+          15.4
+        ],
+        "ws_band80_kn": [
+          9.3,
+          17.4
+        ],
+        "wd_deg": 27,
+        "wg_kn": 19.7,
+        "wg_band50_kn": [
+          17.3,
+          22.0
+        ],
+        "wg_band80_kn": [
+          14.8,
+          24.6
+        ],
+        "gust_spread_kn": 6.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 3.05,
+          "dP_bologna_vada_hpa": 2.8,
+          "t850_anom_c": -0.22,
+          "dT_land_sea_c": 2.9,
+          "ne925_vada_kn": 14.4,
+          "downslope_index": 44.5
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "11:00",
+        "ws_kn": 12.0,
+        "ws_band50_kn": [
+          10.1,
+          13.8
+        ],
+        "ws_band80_kn": [
+          8.2,
+          15.8
+        ],
+        "wd_deg": 22,
+        "wg_kn": 18.0,
+        "wg_band50_kn": [
+          15.8,
+          20.2
+        ],
+        "wg_band80_kn": [
+          13.4,
+          22.6
+        ],
+        "gust_spread_kn": 6.0,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.75,
+          "dP_bologna_vada_hpa": 2.4,
+          "t850_anom_c": -0.82,
+          "dT_land_sea_c": 3.8,
+          "ne925_vada_kn": 13.9,
+          "downslope_index": 39.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "12:00",
+        "ws_kn": 9.9,
+        "ws_band50_kn": [
+          8.0,
+          11.9
+        ],
+        "ws_band80_kn": [
+          6.0,
+          13.9
+        ],
+        "wd_deg": 7,
+        "wg_kn": 16.2,
+        "wg_band50_kn": [
+          13.9,
+          18.5
+        ],
+        "wg_band80_kn": [
+          11.3,
+          21.1
+        ],
+        "gust_spread_kn": 6.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.35,
+          "dP_bologna_vada_hpa": 2.1,
+          "t850_anom_c": -1.12,
+          "dT_land_sea_c": 4.3,
+          "ne925_vada_kn": 10.2,
+          "downslope_index": 25.3
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "13:00",
+        "ws_kn": 9.1,
+        "ws_band50_kn": [
+          7.1,
+          11.1
+        ],
+        "ws_band80_kn": [
+          5.0,
+          13.2
+        ],
+        "wd_deg": 357,
+        "wg_kn": 14.5,
+        "wg_band50_kn": [
+          12.2,
+          16.8
+        ],
+        "wg_band80_kn": [
+          9.7,
+          19.3
+        ],
+        "gust_spread_kn": 5.4,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 2.25,
+          "dP_bologna_vada_hpa": 2.1,
+          "t850_anom_c": -0.82,
+          "dT_land_sea_c": 4.1,
+          "ne925_vada_kn": 8.8,
+          "downslope_index": 20.6
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "14:00",
+        "ws_kn": 10.0,
+        "ws_band50_kn": [
+          8.3,
+          11.7
+        ],
+        "ws_band80_kn": [
+          6.6,
+          13.5
+        ],
+        "wd_deg": 333,
+        "wg_kn": 14.8,
+        "wg_band50_kn": [
+          12.8,
+          16.8
+        ],
+        "wg_band80_kn": [
+          10.6,
+          19.0
+        ],
+        "gust_spread_kn": 4.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.85,
+          "dP_bologna_vada_hpa": 1.8,
+          "t850_anom_c": -0.82,
+          "dT_land_sea_c": 3.6,
+          "ne925_vada_kn": 7.6,
+          "downslope_index": 14.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "15:00",
+        "ws_kn": 9.8,
+        "ws_band50_kn": [
+          8.3,
+          11.2
+        ],
+        "ws_band80_kn": [
+          6.7,
+          12.8
+        ],
+        "wd_deg": 355,
+        "wg_kn": 14.7,
+        "wg_band50_kn": [
+          12.9,
+          16.5
+        ],
+        "wg_band80_kn": [
+          10.9,
+          18.5
+        ],
+        "gust_spread_kn": 4.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.7,
+          "dP_bologna_vada_hpa": 1.8,
+          "t850_anom_c": -0.82,
+          "dT_land_sea_c": 3.3,
+          "ne925_vada_kn": 11.1,
+          "downslope_index": 19.6
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "16:00",
+        "ws_kn": 8.9,
+        "ws_band50_kn": [
+          7.3,
+          10.5
+        ],
+        "ws_band80_kn": [
+          5.7,
+          12.2
+        ],
+        "wd_deg": 313,
+        "wg_kn": 13.7,
+        "wg_band50_kn": [
+          11.8,
+          15.6
+        ],
+        "wg_band80_kn": [
+          9.7,
+          17.7
+        ],
+        "gust_spread_kn": 4.8,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.4,
+          "dP_bologna_vada_hpa": 1.6,
+          "t850_anom_c": -0.82,
+          "dT_land_sea_c": 3.5,
+          "ne925_vada_kn": 10.0,
+          "downslope_index": 14.6
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "17:00",
+        "ws_kn": 8.7,
+        "ws_band50_kn": [
+          7.1,
+          10.4
+        ],
+        "ws_band80_kn": [
+          5.3,
+          12.1
+        ],
+        "wd_deg": 306,
+        "wg_kn": 12.2,
+        "wg_band50_kn": [
+          10.4,
+          14.1
+        ],
+        "wg_band80_kn": [
+          8.7,
+          16.1
+        ],
+        "gust_spread_kn": 3.5,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 1.0,
+          "dP_bologna_vada_hpa": 1.2,
+          "t850_anom_c": -0.72,
+          "dT_land_sea_c": 3.1,
+          "ne925_vada_kn": 6.6,
+          "downslope_index": 6.8
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "18:00",
+        "ws_kn": 7.7,
+        "ws_band50_kn": [
+          5.9,
+          9.5
+        ],
+        "ws_band80_kn": [
+          4.1,
+          11.3
+        ],
+        "wd_deg": 333,
+        "wg_kn": 11.3,
+        "wg_band50_kn": [
+          9.3,
+          13.3
+        ],
+        "wg_band80_kn": [
+          7.7,
+          15.4
+        ],
+        "gust_spread_kn": 3.6,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 0.45,
+          "dP_bologna_vada_hpa": 0.7,
+          "t850_anom_c": -0.62,
+          "dT_land_sea_c": 2.4,
+          "ne925_vada_kn": 5.2,
+          "downslope_index": 2.4
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "19:00",
+        "ws_kn": 7.3,
+        "ws_band50_kn": [
+          5.7,
+          8.8
+        ],
+        "ws_band80_kn": [
+          4.2,
+          10.3
+        ],
+        "wd_deg": 0,
+        "wg_kn": 10.5,
+        "wg_band50_kn": [
+          8.8,
+          12.3
+        ],
+        "wg_band80_kn": [
+          7.3,
+          14.2
+        ],
+        "gust_spread_kn": 3.3,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 0.45,
+          "dP_bologna_vada_hpa": 0.6,
+          "t850_anom_c": -1.12,
+          "dT_land_sea_c": 1.5,
+          "ne925_vada_kn": 5.7,
+          "downslope_index": 2.7
+        },
+        "layer0_w_specialist_R5": 0.0
+      },
+      {
+        "hour_solare": "20:00",
+        "ws_kn": 5.5,
+        "ws_band50_kn": [
+          4.2,
+          6.8
+        ],
+        "ws_band80_kn": [
+          2.9,
+          8.2
+        ],
+        "wd_deg": 35,
+        "wg_kn": 8.4,
+        "wg_band50_kn": [
+          6.9,
+          10.0
+        ],
+        "wg_band80_kn": [
+          5.5,
+          11.7
+        ],
+        "gust_spread_kn": 2.9,
+        "r5_physics": {
+          "dP_padana_tir_hpa": 0.45,
+          "dP_bologna_vada_hpa": 0.5,
+          "t850_anom_c": -1.02,
+          "dT_land_sea_c": 0.4,
+          "ne925_vada_kn": 4.6,
+          "downslope_index": 2.2
+        },
+        "layer0_w_specialist_R5": 0.0
+      }
+    ]
+  }
+}
