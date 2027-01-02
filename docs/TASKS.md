@@ -1,7 +1,7 @@
 # TASKS.md — Regia Multi-Regime Vento Vada (Livello 1)
 
-> **Ultimo aggiornamento:** 2027-01-01 (`Etc/GMT-1`)
-> **Base `main`:** `222fd4e` (`cloud_run_v61` live su `b1f0502`, `T01` `e91ccb6`, `T02` `c04c74e`, `T04` `ba28d62`, `T03` `514ddd0`, `T05` `222fd4e`)
+> **Ultimo aggiornamento:** 2027-01-02 (`Etc/GMT-1`)
+> **Base `main`:** `11a26ff` (`cloud_run_v61` live su `b1f0502`, `T01` `e91ccb6`, `T02` `c04c74e`, `T04` `ba28d62`, `T03` `514ddd0`, `T05` `6382a3d`+`3b19863`, `T06` `323369a`/`11a26ff`)
 > **Convenzione:** ogni chat di Livello 2 lavora su un proprio branch `task/TXX-nome`, salva il report in `docs/handoffs/TXX.md` e chiede conferma prima di `git push`. Non toccare `src/` né `cloud_run_v61/` finché la chat di regia non approva la promozione.
 
 ---
@@ -45,7 +45,7 @@
 | **T03** | Prototipo Cervello Centrale (Layer 0 router a finestre + front trigger + safety override) | `task/T03-central-brain-router` | Punta · Alto | T02 (`c04c74e`) | `merged` | Commit `fca858a` unito su `main` (`514ddd0`, `docs/handoffs/T03.md`): Blind 2026 `LIVE_1H` Acc `77.6%`, Macro-AUC `0.954`, ECE `0.017–0.032`. `Front Trigger + Override`: F1 `0.880` (`FAR JJA 0.7%`, JJA giorni `Rec 100% 6/6`). Routing `v6.1`: `99.1%` Maestrale, `100%` biforc., `16/16` Giugno, `8/8` campioni, `5/5` invarianti. RAM `24.6 MB`, `545 ms`. |
 | **T04** | Specialista R2: aggancio `Front Dynamics Tracker` ↔ campi 2D NWP (`Δt_m`, offset, trust weight) | `task/T04-front-nwp-coupling` | Punta · Medio/Alto | T01 (`e91ccb6`) | `merged` | Commit `5c35a4f` unito su `main` (`ba28d62`, `docs/handoffs/T04.md`): 4 modelli NWP (`15×20` → `191×267`). Fronte `31/12`: `+51..+72 min`, `ICON-2I` best (`w=0.288`, `r: 0.736→0.762`). Calmo `01/01`: `0/4` falsi allarmi, pesi neutri `0.250`. RSS `241.2 MB` (`23.5%` di `1Gi`). |
 | **T05** | Specialista R3 (Libeccio / Ponente) | `task/T05-specialist-libeccio` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `222fd4e` unito in fast-forward su `main` (`docs/handoffs/T05.md`): Blind 2026 `R3` strategico `1.715 kn` (`T_0830`) / `1.674` (`T_1100`) vs `v6.1 1.824` e `AR25 2.160` (`4/4` stagioni; `R2→R3 -0.45 kn`). Dir `14.8°`, Raffiche `1.985 kn`. Nowcast batte `v6.1` in `DJF/SON/R2→R3/+4h`. Zero-reg `R1`, `5/5` invarianti, `2.47 MB`, `46.1 MB` RAM. |
-| **T06** | Specialista R4 (Scirocco / Ostro) | `task/T06-specialist-scirocco` | Punta · Medio/Alto | T02, T03 | `ready` | — |
+| **T06** | Specialista R4 (Scirocco / Ostro) | `task/T06-specialist-scirocco` | Punta · Medio/Alto | T02, T03 | `merged` | Commit `323369a` unito su `main` (`11a26ff`, `docs/handoffs/T06.md`): **`PROMOTION_GATE_PASS`**. Blind 2026 `R4`: `1.68 kn` (`T_0830`, bias `0.00`) / `1.62` (`T_1100`) vs `v6.1 1.92` (`-12.7%`) e `AR25 2.49` (`-32.6%`), `4/4` stagioni. Dir `13.8°` (`-44.7%`), Raffiche `1.95 kn` (`-32.9%`), Nowcast `+1h 1.71` (`C50/C80 49.8/81.6%`), Onset `R5→R4` `42 min` (`-62.9%`), `Prefrontal AUC 0.864`. Zero-reg `8/8` (`0.0000 kn`), `6/6` invarianti, `0.93 MB`, `7.8 MB` RAM, `374 ms`. |
 | **T07** | Specialista R5 (Grecale / Tramontana) | `task/T07-specialist-grecale` | Punta · Medio/Alto | T02, T03 | `ready` | — |
 | **T08** | Integrazione Layer 0 + Specialisti in `cloud_run_v61/` e dashboard multi-regime | `task/T08-cloud-run-integration` | Punta · Alto | T03, T04 | `backlog` | — |
 
@@ -56,7 +56,7 @@
 1. **Benchmark Unico 4-Stagioni (blind 2026):** nessuno specialista (`R2` vento, `R3`, `R4`, `R5`) viene promosso in `cloud_run_v61/` se non batte su blind 2026 sia i modelli NWP grezzi sia `Unified v6.1` sul proprio regime (`MAE vento kn`, `errore direzione °`, `timing rotazione min`), mantenendo zero regressione su `R1` (`GEMINI.md`).
 2. **Validazione Vento `R2` + Shadow Mode live:** prima di promuovere `T04` in produzione, verificare l'impatto reale del time-warping sul MAE vento di Vada 3950 sui fronti storici (es. `31/12/2026` + fronti `R2` 2025–2026) e accumulare log in **shadow mode** su Firestore sui prossimi fronti reali con radar/satellite live.
 3. **Ablazione Layer 0 (dopo `T03`):** testare l'aggiunta di `+3/4` punti sinottici esterni (`ANCONA/VENEZIA`, `MENORCA`, `CORSICA_W`, `LIONE`) e del 2° modello `ECMWF IFS` su Open-Meteo; promuovere solo se migliorano le metriche blind 2026 (specie `R3`/`R4`/`R5`).
-4. **Allineamento 6 Stazioni CFR + Cloudflare Worker:** unificare `Gorgona`, `Volterra`, `Cecina`, `Montecatini V.C.`, `Castellina M.ma`, `Santermo` dietro `_toscana_get` (Cloudflare Worker proxy), con 1 solo fetch ogni 15m in produzione (`T08`) e compatibilità al 100% con le 4 chiavi `gorg/volt/mont/cec` di `Unified v6.1`.
+4. **Allineamento Stazioni CFR + Cloudflare Worker (in `T08`):** unificare le 6 CFR (`Gorgona`, `Volterra`, `Cecina`, `Montecatini V.C.`, `Castellina M.ma`, `Santermo`) + valutare logging passivo su Firestore delle 3 sentinelle sopravvento SW–S (`Capraia TOS03003145`, `Monte Perone Elba TOS11000511`, `Populonia TOS03002300`, tutte live 15m senza auth su CFR, ma su MeteoHub solo dal 2026) dietro `_toscana_get`, con 1 solo fetch ogni 15m e piena compatibilità con `Unified v6.1`.
 
 ---
 
